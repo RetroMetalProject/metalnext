@@ -1,0 +1,6 @@
+# The third-party source this build needs: path, the fork it is fetched from, upstream, commit (tag)
+third_party/circle-stdlib https://github.com/RetroMetalProject/circle-stdlib https://github.com/smuehlst/circle-stdlib 4fbab627a86f2bfba1697c1b4d3f310c48be27aa (v21)
+third_party/circle https://github.com/RetroMetalProject/circle https://github.com/rsta2/circle 7a81e1b480fe7d19fc1fc695b89bff0a0848f44b (Step51.1.1)
+third_party/circle-newlib https://github.com/RetroMetalProject/circle-newlib https://github.com/smuehlst/circle-newlib 5b9ff4ce0c0b2ba6e16a206de4d6891ad6efae22
+third_party/hostap https://github.com/RetroMetalProject/hostap https://github.com/rsta2/hostap 966cab4a3bc958e7ff304a46d91a6172a1bfecaf
+third_party/mbedtls https://github.com/RetroMetalProject/mbedtls https://github.com/Mbed-TLS/mbedtls 82e69999f91126589a28b70dd75b69fbcabe2711 (mbedtls-3.6.8)

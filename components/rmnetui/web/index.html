@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (c) 2026 David Crespo Tascón -->
+<!-- The file server's page: the Pi fills @TITLE@ with the app's title; app.js does the rest. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@TITLE@</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/app.css"></head>
+<body>
+<header><h1 id="app">@NAME@</h1>
+<nav id="nav"><a data-s="files" class="on" href="#">FILES</a><a data-s="xfers" href="#">TRANSFERS</a><a data-s="about" href="#">ABOUT</a></nav>
+<svg class="deco" id="deco" aria-hidden="true"></svg></header>
+<div id="nav2" class="tabs2"><a data-s="files" class="on" href="#">FILES</a><a data-s="xfers" href="#">TRANSFERS</a><a data-s="about" href="#">ABOUT</a></div>
+<noscript><p class="note">This page needs JavaScript. Without it: <a href="/plain">the plain page</a>.</p></noscript>
+
+<section id="files" class="sec on">
+<div class="path"><span id="crumbs"></span><span class="r"><span id="count"></span> <a href="#" id="sort" title="Sort">BY NAME</a></span></div>
+<main id="main" tabindex="0"><table id="list"></table><p id="empty" class="emptymsg"></p>
+<div class="drop" id="drop"><div class="big">DROP TO UPLOAD INTO</div><div class="where" id="dropwhere"></div>
+<div class="what" id="dropwhat"></div><div class="hint">Drop on a folder's row to upload into that folder.</div></div></main>
+<div class="xfer" id="xfer"><div class="top"><span id="xtitle"></span><span class="r" id="xinfo"></span><button id="xcancel">CANCEL</button></div><ul id="xlist"></ul></div>
+<div class="bar" id="bar"><span class="lab">ACTION</span>
+<button data-a="upload"><span class="lg">UPLOAD FILES</span><span class="sm">UPLOAD</span></button><button data-a="upfolder" class="wide">UPLOAD FOLDER</button><button data-a="mkdir" class="wide">NEW FOLDER</button><span class="sep"></span>
+<button data-a="download">DOWNLOAD</button><button data-a="play" id="b-play"><span class="lg">PLAY ON THE PI</span><span class="sm">PLAY</span></button><button data-a="rename" class="wide">RENAME</button><button data-a="move" class="wide">MOVE</button><button data-a="delete">DELETE</button><button data-a="more" class="narrow">MORE</button></div>
+<div class="status"><span id="stl"></span><span class="r" id="str"></span></div>
+</section>
+
+<section id="xfers" class="sec page"><h2>THIS BROWSER</h2><ul id="xall" class="lines"></ul>
+<h2>ON THE PI</h2><p id="pinow" class="dim"></p><ul id="pirecent" class="lines"></ul></section>
+
+<section id="about" class="sec page"><h2 id="atitle"></h2><dl id="adl"></dl>
+<h2>SAFETY</h2><p id="asafe"></p><p class="dim">The page without its script: <a href="/plain">the plain page</a>.</p></section>
+
+<footer><span class="keys"><i>DRAG</i> files or folders here &nbsp; <i>DEL</i> delete &nbsp; <i>F2</i> rename &nbsp; <i>BACKSPACE</i> up</span>
+<span class="free"><span id="board"></span><span class="meter"><span id="meter"></span></span><span id="free"></span></span></footer>
+
+<input type="file" id="pick" multiple hidden><input type="file" id="pickdir" webkitdirectory multiple hidden>
+<div class="veil" id="veil"><div class="dlg" id="dlg"><h2 id="dtitle"></h2><div id="dbody"></div><div class="btns" id="dbtns"></div></div></div>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,13 @@
+--- a/lib/net/tcpconnection.cpp
++++ b/lib/net/tcpconnection.cpp
+@@ -47,7 +47,9 @@
+ #define TCP_MSS_S			(ETH_MAX_LEN - ETH_HEADER_LEN - IP_HEADER_LEN)
+ 
+ #define TCP_CONFIG_MSS			(TCP_MSS_R - TCP_HEADER_LEN)
+-#define TCP_CONFIG_WINDOW		(TCP_CONFIG_MSS * 10)
++// RaspMetal (patches/circle/0006): 44 segments (64,240 bytes), the most a window can be without the scaling option,
++// instead of 10 (14,600): a download from a server 106 ms away ran at 116 KB/s, the window's limit
++#define TCP_CONFIG_WINDOW		(TCP_CONFIG_MSS * 44)
+ 
+ #define TCP_CONFIG_TX_THRESHOLD		0x10000	// TX stops, if this number of bytes is queued
+ #define TCP_CONFIG_RX_THRESHOLD		0x10000	// kicks RX, if this number of bytes is queued

@@ -1,0 +1,20 @@
+[submodule "third_party/circle-stdlib"]
+	path = third_party/circle-stdlib
+	url = https://github.com/RetroMetalProject/circle-stdlib.git
+	shallow = true
+[submodule "third_party/circle"]
+	path = third_party/circle
+	url = https://github.com/RetroMetalProject/circle.git
+	shallow = true
+[submodule "third_party/circle-newlib"]
+	path = third_party/circle-newlib
+	url = https://github.com/RetroMetalProject/circle-newlib.git
+	shallow = true
+[submodule "third_party/hostap"]
+	path = third_party/hostap
+	url = https://github.com/RetroMetalProject/hostap.git
+	shallow = true
+[submodule "third_party/mbedtls"]
+	path = third_party/mbedtls
+	url = https://github.com/RetroMetalProject/mbedtls.git
+	shallow = true

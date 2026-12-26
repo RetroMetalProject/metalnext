@@ -1,0 +1,41 @@
+MetalNext 0.5.10.1 beta, build cbab8f66: our changes to code that is other people's (GPLv3 section 5(a))
+
+components/metalnext/z80cpp/
+  José Luis Sánchez's z80cpp, copied on 2026-11-27 and changed since, each change marked RASPMETAL: the ZX Spectrum
+  Next's hooks (idle T-states, NEXTREG, RETN); the Z80N's instructions (z80n.cpp, from jnext's src/cpu/z80n_ext.cpp
+  at 5e92871); OUT (n),A's MEMPTR; the repeating block instructions' flags as the T80N's; the end-of-instruction
+  interrupt check on its own (checkINT).
+
+components/metalnext/z80emu/
+  Lin Ke-Fong's z80emu 1.1.3, copied on 2026-11-26 and changed since, each change in z80emu.c marked RASPMETAL: the
+  hooks renamed, the opcode fetch's hook, RETN's, the trap before a fetch, the LDIX family; a repeat's opcode
+  fetches, OUTI/OUTD's timing and N flag, BIT n,(IX+d)'s undocumented flags, MEMPTR and Q.
+
+components/metalnext/nx_nex.c, nx_warm.c, nx_ctc.c, nx_rtc.c, nx_sd.c, nx_machine.c, nx_video.c, nx_cpu35.cpp,
+nx_sound.c, nx_esxdos.c
+  Written anew in C from 2026-11-26 to 2026-12-04, following parts of jnext (at 5e92871), as each file's header
+  says.
+
+components/metalnext/nx_sd.c, nx_machine.c
+  Three fixes by Shaeon (Carlos Palmero, ZXMetalCircle's author), from his patches of 2026-12-16, taken on
+  2026-12-18: the SD card's APP_CMD kept when the select line is released (esxDOS 0.8.9 found no card); NR 0x11
+  set in config mode only, as the hardware keeps it; the ULA interrupt enabled after its frame's edge (NextZXOS's
+  TZX loader crashed in 128K mode). Changed by us: NR 0x11 keeps bit 0, as an Issue 2 board; in NR 0x22 and 0xC4
+  the ULA interrupt's enable is set before the line interrupt's.
+
+components/rmunzip/tinfl.h
+  tinfl v1.11 (Rich Geldreich's miniz, public domain), the inflate-only part of PhysicsFS 3.2.0's physfs_miniz.h,
+  copied on 2026-12-20 without PhysicsFS's zlib-style wrapper; its types made stdint's, marked RASPMETAL.
+
+patches/circle/
+  Changes to Circle's files, each patch applied by build.sh to a copy of the files it names (Circle itself is left
+  as it is):
+  0001, 2026-11-23: lib/usb/usbdevicefactory.cpp, the 8BitDo Ultimate 2C's 2.4 GHz dongle.
+  0002, 2026-11-24: lib/net/udpconnection.cpp, DHCP replies taken whatever their UDP checksum (not used by
+        MetalNext).
+  0003, 2026-11-24: include/circle/usb/usbdevicefactory.h and lib/usb/usbdevicefactory.cpp, the user device factory,
+        backported from Circle's develop branch (774ef775, 65dccd9d).
+  0004, 2026-12-04: lib/usb/usbgamepadxboxone.cpp, the Xbox One and Series pads' Xbox button.
+  0005, 2026-12-20: lib/net/dnsclient.cpp, the DNS client looks for its answer every 10 ms, rather than after a flat
+        second.
+  0006, 2026-12-20: lib/net/tcpconnection.cpp, TCP's receive window 44 segments (64,240 bytes) instead of 10.

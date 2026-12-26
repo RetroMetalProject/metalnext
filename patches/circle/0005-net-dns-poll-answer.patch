@@ -1,0 +1,20 @@
+--- a/lib/net/dnsclient.cpp
++++ b/lib/net/dnsclient.cpp
+@@ -196,9 +196,15 @@
+ 			return FALSE;
+ 		}
+ 
+-		CScheduler::Get ()->MsSleep (1000);
++		// RaspMetal (patches/circle/0005): the answer looked for every 10 ms, for up to a second, rather than
++		// after a flat second: a name cost 1000 ms whatever the server's speed
++		nRecvSize = 0;
++		for (unsigned nWait = 0; nWait < 100 && nRecvSize == 0; nWait++)
++		{
++			CScheduler::Get ()->MsSleep (10);
+ 
+-		nRecvSize = Socket.Receive (RecvBuffer, DNS_MAX_MESSAGE_SIZE, MSG_DONTWAIT);
++			nRecvSize = Socket.Receive (RecvBuffer, DNS_MAX_MESSAGE_SIZE, MSG_DONTWAIT);
++		}
+ 		assert (nRecvSize < DNS_MAX_MESSAGE_SIZE);
+ 		if (nRecvSize < 0)
+ 		{

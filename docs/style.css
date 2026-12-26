@@ -1,0 +1,136 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (c) 2026 David Crespo Tascón
+   MetalNext's guide: the outer screen's colours (RaspMetal's apps/metalnext/nxui.cpp) */
+:root {
+  --back: #131518;
+  --band: #181b1f;
+  --panel: #1a1d22;
+  --edge: #2c3138;
+  --head: #23272d;
+  --foot: #0c0e10;
+  --text: #d4d9e0;
+  --head-text: #e8ecf0;
+  --dim: #7c848e;
+  --cyan: #1fb8e8;
+  --amber: #f0b030;
+  --zx-red: #d70000;
+  --zx-yellow: #d7d700;
+  --zx-green: #00d700;
+  --zx-cyan: #00d7d7;
+  --mono: ui-monospace, "DejaVu Sans Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--back); }
+body {
+  margin: 0;
+  background: var(--back);
+  color: var(--text);
+  font: 17px/1.55 var(--sans);
+}
+a { color: var(--cyan); }
+code, kbd { font-family: var(--mono); font-size: .92em; }
+kbd {
+  background: var(--head);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0 .35em;
+  color: var(--head-text);
+}
+
+/* The bar across the top, as the outer screen's, with the four stripes at its right */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .55rem 1rem;
+  background: var(--head);
+  border-bottom: 2px solid var(--cyan);
+  overflow: hidden;
+}
+.bar .name { font: 700 1.25rem var(--mono); color: var(--head-text); letter-spacing: .04em; text-decoration: none; }
+.bar .lang { margin-left: auto; font: .95rem var(--mono); position: relative; z-index: 1; }
+.bar .lang a { color: var(--dim); text-decoration: none; padding: .1rem .4rem; }
+.bar .lang a.on { color: var(--head-text); border-bottom: 3px solid var(--cyan); }
+.stripes {
+  width: 9rem;
+  height: 2.6rem;
+  margin: -.55rem -1rem -.55rem 0;
+  flex: none;
+  background: linear-gradient(115deg, transparent 0 30%, var(--zx-red) 30% 47.5%, var(--zx-yellow) 47.5% 65%,
+                              var(--zx-green) 65% 82.5%, var(--zx-cyan) 82.5% 100%);
+}
+
+main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.logo { display: block; width: min(30rem, 100%); height: auto; margin: 1rem auto .5rem; }
+.lead { text-align: center; color: var(--dim); margin: 0 0 1.5rem; }
+
+h1, h2, h3 { font-family: var(--mono); color: var(--head-text); line-height: 1.25; }
+h2 { margin: 2.5rem 0 .6rem; padding-bottom: .3rem; border-bottom: 2px solid var(--edge); font-size: 1.35rem; }
+h2 .n { color: var(--cyan); }
+h3 { margin: 1.4rem 0 .4rem; font-size: 1.08rem; }
+
+nav.toc { background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; padding: .8rem 1.2rem; }
+nav.toc ol { margin: .3rem 0; padding-left: 1.4rem; }
+nav.toc a { text-decoration: none; }
+
+/* The outline's notes: what each section will hold, and the captures planned for it */
+.plan { color: var(--dim); font-size: .95rem; margin: .3rem 0; }
+.plan b { color: var(--amber); font-weight: 600; }
+.draft {
+  background: var(--band);
+  border-left: 4px solid var(--amber);
+  padding: .6rem 1rem;
+  margin: 1rem 0;
+  color: var(--text);
+}
+
+figure { margin: 1rem 0; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 4px; display: block; }
+figcaption { color: var(--dim); font-size: .9rem; margin-top: .3rem; }
+
+footer { border-top: 1px solid var(--edge); margin-top: 3rem; padding-top: 1rem; color: var(--dim); font-size: .9rem; }
+
+/* index.html: what the itch.io embed shows */
+.open { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; text-align: center; }
+.open .logo { margin: 0 auto 1rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1rem 0; }
+.button {
+  display: inline-block;
+  padding: .8rem 1.4rem;
+  background: var(--cyan);
+  color: #050a10;
+  font: 700 1.05rem var(--mono);
+  text-decoration: none;
+  border-radius: 6px;
+}
+.button:hover, .button:focus { background: var(--head-text); }
+.open .note { color: var(--dim); font-size: .9rem; max-width: 34rem; }
+
+@media (max-width: 30rem) {
+  body { font-size: 16px; }
+  .stripes { width: 5rem; }
+}
+
+/* Written sections: steps, key tables, folder trees */
+ol.steps { padding-left: 1.4rem; }
+ol.steps > li { margin: .5rem 0; }
+table.keys { border-collapse: collapse; margin: .8rem 0; width: 100%; font-size: .95rem; }
+table.keys th, table.keys td { border-bottom: 1px solid var(--edge); padding: .35rem .6rem; text-align: left; vertical-align: top; }
+table.keys th { color: var(--dim); font-weight: 600; font-family: var(--mono); font-size: .85rem; }
+pre.tree {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: .7rem 1rem;
+  overflow-x: auto;
+  font: .9rem/1.45 var(--mono);
+  color: var(--text);
+}
+pre.tree .c { color: var(--dim); }
+.tip { border-left: 4px solid var(--cyan); background: var(--band); padding: .5rem 1rem; margin: 1rem 0; }

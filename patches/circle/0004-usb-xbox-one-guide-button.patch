@@ -1,0 +1,53 @@
+--- a/lib/usb/usbgamepadxboxone.cpp	2026-12-04 11:00:49.939517881 +0100
++++ b/lib/usb/usbgamepadxboxone.cpp	2026-12-04 11:01:03.463474022 +0100
+@@ -137,16 +137,32 @@
+ 
+ 	// Controller sends this packet when XBox button is pressed, and needs ACK
+ 	// or resends the packet forever
+-	if (reportSize == 6 && pReport[0] == 0x07 && pReport[1] == 0x30) {
+-		DMA_BUFFER (u8, mode_report_ack, 13) = {
+-			0x01, 0x20, 0x00, 0x09, 0x00, 0x07, 0x20, 0x02,
+-			0x00, 0x00, 0x00, 0x00, 0x00
+-		};
+-		mode_report_ack[2] = pReport[2];
+-		if (!SendToEndpointOutAsync (mode_report_ack, 13))
+-		{
+-			CLogger::Get ()->Write (FromUSBPadXboxOne, LogError, "ACK send failed!");
++	// RaspMetal: the packet also carries the button's state (byte 4: pressed, released), reported as
++	// GamePadButtonXbox; acknowledged whenever it asks (option 0x10), as Linux's xpad does
++	if (reportSize >= 5 && pReport[0] == 0x07) {
++		if (pReport[1] & 0x10) {
++			DMA_BUFFER (u8, mode_report_ack, 13) = {
++				0x01, 0x20, 0x00, 0x09, 0x00, 0x07, 0x20, 0x02,
++				0x00, 0x00, 0x00, 0x00, 0x00
++			};
++			mode_report_ack[2] = pReport[2];
++			if (!SendToEndpointOutAsync (mode_report_ack, 13))
++			{
++				CLogger::Get ()->Write (FromUSBPadXboxOne, LogError, "ACK send failed!");
++			}
+ 		}
++
++		CLogger::Get ()->Write (FromUSBPadXboxOne, LogDebug, "Xbox button: %02X %02X %02X %02X %02X (%u bytes)",
++					pReport[0], pReport[1], pReport[2], pReport[3], pReport[4], reportSize);
++
++		if (pReport[4] & 0x03)
++			m_State.buttons |= GamePadButtonXbox;
++		else
++			m_State.buttons &= ~GamePadButtonXbox;
++
++		if (m_pStatusHandler != nullptr)
++			(*m_pStatusHandler) (m_nDeviceNumber-1, &m_State);
++
+ 		return;
+ 	}
+ 
+@@ -167,7 +183,7 @@
+ 	const TXboxOneReport *pReport = reinterpret_cast<const TXboxOneReport *> (pReportBuffer);
+ 	//debug_hexdump (pReport, REPORT_SIZE, FromUSBPadXboxOne);
+ 
+-	m_State.buttons = 0;
++	m_State.buttons &= GamePadButtonXbox;	// RaspMetal: kept, it comes in its own packet (0x07)
+ 
+ 	if (pReport->start)
+ 		m_State.buttons |= GamePadButtonStart;

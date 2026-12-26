@@ -1,0 +1,15 @@
+--- a/lib/net/udpconnection.cpp
++++ b/lib/net/udpconnection.cpp
+@@ -489,7 +489,11 @@
+ 		return -1;
+ 	}
+ 	
+-	if (pHeader->nChecksum != UDP_CHECKSUM_NONE)
++	// The DHCP client's port (68) takes a message whatever its UDP checksum: some routers send their
++	// OFFER with a wrong one (a fixed value, whatever the message), and DHCP has its own checks (the
++	// transaction ID and the client's hardware address)
++	if (   pHeader->nChecksum != UDP_CHECKSUM_NONE
++	    && m_nOwnPort != 68)
+ 	{
+ 		m_Checksum.SetSourceAddress (rSenderIP);
+ 		m_Checksum.SetDestinationAddress (rReceiverIP);

@@ -1,0 +1,37 @@
+# The release's zips, one per Raspberry Pi model (tools/github-export wrote this; release.py reads it):
+# file <place in the zip> <source> <SHA-256>; firmware/ comes from github.com/raspberrypi/firmware's
+# boot/ at the revision below; out/ from ./build.sh, the same bytes as the build this was exported from
+# keep <file>: a file of the folder an update leaves as the user set it (the catalog's keep)
+# version: the catalog's; build: its ID, as ABOUT shows it; tag: the release's, which the workflow checks
+# channel: the catalog's (the third number even, stable; odd, test)
+id metalnext
+version 0.5.10.1-beta
+build cbab8f66
+tag v0.5.10.1-beta
+channel stable
+licence GPL-3.0-only
+source https://github.com/RetroMetalProject/metalnext
+firmware 0641c5bf25d185d5bf25d8dcafd1da6dc8fdbf68
+
+zip metalnext-0.5.10.1-beta.zip pi3,pi4,pi5
+keep cmdline.txt
+keep video.txt
+file APPS/metalnext/COPYING card/COPYING 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
+file APPS/metalnext/LICENCE.armstub card/LICENCE.armstub 71bdbe5f3d6b3048c8cc8f62b7e56fda67d6844a1175dd8b2ea3b0ac1225410f
+file APPS/metalnext/LICENCE.dtb card/LICENCE.dtb 512b59990cb503f7b066b06aff4e431cea6631ea4289791bd4b2cdfd83289dc2
+file APPS/metalnext/armstub8-rpi4.bin out/armstub8-rpi4.bin aa08182481bfd98788e66633795aef1b6b8af065c525395141f9e5c61716015e
+file APPS/metalnext/bcm2711-rpi-4-b.dtb firmware/bcm2711-rpi-4-b.dtb 78327a03eb80f4ce8869768541a116c17894f37e52475332892ac6eee1644437
+file APPS/metalnext/bcm2711-rpi-400.dtb firmware/bcm2711-rpi-400.dtb 7e0450715735c0165e9f65648ff712dd135cb0a4507be016f1ba049f1f751ed9
+file APPS/metalnext/bcm2711-rpi-cm4.dtb firmware/bcm2711-rpi-cm4.dtb c8b4a22717cf9f76fb454f08f1d6ec41030dfc2c57583a6f3a29bdb6c345bda5
+file APPS/metalnext/bcm2712-rpi-5-b.dtb firmware/bcm2712-rpi-5-b.dtb 8cad559d0b557b256dfacaab4f2a879fba3a97b526473a1d2c07df28cb6f164a
+file APPS/metalnext/bcm2712-rpi-500.dtb firmware/bcm2712-rpi-500.dtb f24adc13e8004ef639f8276946afab0fe60435db88b639053d8e84ac0cbddc4a
+file APPS/metalnext/bcm2712-rpi-cm5-cm5io.dtb firmware/bcm2712-rpi-cm5-cm5io.dtb dd69d7e8bcff5afd1e818140567f5937bed0e441f43fe7714f2ea9f4134f7b41
+file APPS/metalnext/bcm2712-rpi-cm5l-cm5io.dtb firmware/bcm2712-rpi-cm5l-cm5io.dtb 51edf5a403aed9fd0a0e6b3647ec23128b02cc96127ecd4d5362c4429e1d0bac
+file APPS/metalnext/bcm2712d0-rpi-5-b.dtb firmware/bcm2712d0-rpi-5-b.dtb 9003c3b6243a0fa0b19b30ac6cae7e9f5fe8dc93d9342064a2623f4916040abd
+file APPS/metalnext/cmdline.txt card/cmdline.txt 9325ed93b664fdc00d7f9a6b50991ac281e311b93b7db74528e4b2b16eb0042c
+file APPS/metalnext/info.txt card/info.txt e1b0c4ab16dd0639d2b8fb8a07f6c50ed01c0d373d080a49a46b579347f27dfc
+file APPS/metalnext/kernel8-rpi4.img out/kernel8-rpi4.img d57a94d55d2fb963ffea630f53f7a5ffb1cf312af22b3229a5638f09cd9dc6b0
+file APPS/metalnext/kernel8.img out/kernel8.img d95e09015c863c087e6dd4819aac3a97357b378a414b7448d0fe81719f5d1507
+file APPS/metalnext/kernel_2712.img out/kernel_2712.img 8da2ee7208372faca53dbbf5364474dda605c67a3b8af15a0b73df784fb1aeb7
+file APPS/metalnext/overlays/bcm2712d0.dtbo firmware/overlays/bcm2712d0.dtbo b73210c9256ff4b4963365f9acc49c0f7449f17eeddf21355e23dd011da899ec
+file APPS/metalnext/video.txt card/video.txt 2720ec36e268ba6772d7c940ea4a660b60ba7c6f6cc80abd3c7c5f2ba8dd6b75

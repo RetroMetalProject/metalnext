@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (c) 2026 David Crespo Tascón
+     MetalNext's guide on itch.io: the HTML upload's first page. Inside itch.io's frame it offers the guide in a tab of
+     its own (as the ESP32 version's flasher page does); opened on its own, the links open in the same tab. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetalNext: guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="open">
+  <img class="logo" src="images/metalnext-logo.png" alt="MetalNext" width="960" height="192">
+  <p>ZX Spectrum Next emulator for the Raspberry Pi<br>Emulador de ZX Spectrum Next para Raspberry Pi</p>
+  <div class="buttons">
+    <a class="button" href="en.html" target="_blank" rel="noopener">Open the guide</a>
+    <a class="button" href="es.html" target="_blank" rel="noopener">Abrir la guía</a>
+  </div>
+  <p class="note">The guide opens in a new tab. · La guía se abre en una pestaña nueva.</p>
+</div>
+<script>
+// Opened on its own (not inside itch.io's frame): the guide in this tab
+if (window.self === window.top) {
+  for (const a of document.querySelectorAll('a.button')) a.removeAttribute('target');
+  for (const p of document.querySelectorAll('.note')) p.hidden = true;
+}
+</script>
+</body>
+</html>

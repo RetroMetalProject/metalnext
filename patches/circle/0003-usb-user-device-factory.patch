@@ -1,0 +1,63 @@
+--- a/include/circle/usb/usbdevicefactory.h
++++ b/include/circle/usb/usbdevicefactory.h
+@@ -42,6 +42,16 @@
+ 	static CUSBFunction *GetGenericHIDDevice (CUSBFunction *pParent);
+ 
+ 	static boolean FindDeviceID (CString *pName, const TUSBDeviceID *pIDTable);
++
++public:
++	// allow creating of user devices
++	typedef CUSBFunction *TUserFactory (CUSBFunction *pParent, CString *pName);
++
++	/// \param pUserFactory User factory function (0 to disable)
++	static void SetUserFactory (TUserFactory *pUserFactory);
++
++private:
++	static TUserFactory *s_pUserFactory;
+ };
+ 
+ #endif
+--- a/lib/usb/usbdevicefactory.cpp
++++ b/lib/usb/usbdevicefactory.cpp
+@@ -56,6 +56,8 @@
+ #include <circle/usb/usbserialft231x.h>
+ #include <circle/usb/usbtouchscreen.h>
+ 
++CUSBDeviceFactory::TUserFactory *CUSBDeviceFactory::s_pUserFactory = 0;
++
+ CUSBFunction *CUSBDeviceFactory::GetDevice (CUSBFunction *pParent, CString *pName)
+ {
+ 	assert (pParent != 0);
+@@ -68,13 +70,21 @@
+ 		CLogger::Get ()->Write ("ufactory", LogWarning,
+ 					"Ignoring device/interface %s", pUSBIgnore);
+ 
++		delete pName;
++
+ 		return 0;
+ 	}
+ 
+ 	CUSBFunction *pResult = 0;
+ 
+-	if (   pName->Compare ("int9-0-0") == 0
+-	    || pName->Compare ("int9-0-2") == 0)
++	if (   s_pUserFactory != 0
++	    && (pResult = (*s_pUserFactory) (pParent, pName)) != 0)
++	{
++		CLogger::Get ()->Write ("ufactory", LogDebug, "User device created for %s",
++					(const char *) *pName);
++	}
++	else if (   pName->Compare ("int9-0-0") == 0
++		 || pName->Compare ("int9-0-2") == 0)
+ 	{
+ 		pResult = new CUSBStandardHub (pParent);
+ 	}
+@@ -395,3 +405,8 @@
+ 
+ 	return FALSE;
+ }
++
++void CUSBDeviceFactory::SetUserFactory (TUserFactory *pUserFactory)
++{
++	s_pUserFactory = pUserFactory;
++}

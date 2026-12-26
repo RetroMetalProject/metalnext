@@ -1,0 +1,1 @@
+logdev=ttyS1 loglevel=4 fast=true socmaxtemp=75 rmapp=metalnext

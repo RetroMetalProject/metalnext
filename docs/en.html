@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (c) 2026 David Crespo Tascón
+     MetalNext's guide, English. MetalNext only: the card, the launcher and the sections every app shares are in the
+     RetroMetal guide (RaspMetal's guides/retrometal/, on the launcher repository's Pages), linked from here. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetalNext guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="#top">METALNEXT</a>
+  <span class="lang"><a class="on" href="en.html">English</a> <a href="es.html">Español</a></span>
+  <span class="stripes" aria-hidden="true"></span>
+</header>
+
+<main id="top">
+<img class="logo" src="images/metalnext-logo.png" alt="MetalNext" width="960" height="192">
+<p class="lead">ZX Spectrum Next emulator for the Raspberry Pi · version 0.5.10 beta</p>
+
+<nav class="toc">
+<ol>
+  <li><a href="#start">Quick start</a></li>
+  <li><a href="#need">What MetalNext needs</a></li>
+  <li><a href="#nextzxos">NextZXOS</a></li>
+  <li><a href="#image">The NextZXOS card image</a></li>
+  <li><a href="#outer">The outer screen, and two ways to play</a></li>
+  <li><a href="#play">Play</a></li>
+  <li><a href="#controls">Controls</a></li>
+  <li><a href="#menu">The menu during a game</a></li>
+  <li><a href="#copy">Copying programs into the NextZXOS image</a></li>
+  <li><a href="#settings">SETTINGS and ABOUT</a></li>
+  <li><a href="#trouble">Troubleshooting</a></li>
+  <li><a href="#credits">Credits and licences</a></li>
+</ol>
+</nav>
+
+<h2 id="start"><span class="n">1.</span> Quick start</h2>
+<p>MetalNext is one of the apps of RetroMetal, a card for the Raspberry Pi that starts into a menu, the launcher. The
+<a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a> explains the card and the launcher;
+in short:</p>
+<ol class="steps">
+  <li>Make a RetroMetal card: download the starter card and unzip it onto a FAT32 micro SD card
+  (<a href="https://retrometalproject.github.io/launcher/en.html#card">RetroMetal guide, 3</a>).</li>
+  <li>Start the Pi with it, with the network on: a cable, or Wi-Fi joined in NETWORK
+  (<a href="https://retrometalproject.github.io/launcher/en.html#network">5</a>).</li>
+  <li>In CATALOG, put the cursor on MetalNext and press <kbd>Enter</kbd> twice
+  (<a href="https://retrometalproject.github.io/launcher/en.html#catalog">6</a>).</li>
+  <li>In APPS, start MetalNext. It offers to download NextZXOS and make the Next's card from it: press <kbd>D</kbd>,
+  then <kbd>Enter</kbd> (section 3).</li>
+</ol>
+<p>MetalNext's FILES, INPUT and NETWORK sections, and the video rows of its SETTINGS, are the launcher's: the RetroMetal
+guide explains them.</p>
+
+<h2 id="need"><span class="n">2.</span> What MetalNext needs</h2>
+<ul>
+  <li>A <b>Raspberry Pi 3 Model B or B+</b>, a <b>Raspberry Pi 4 Model B</b>, a <b>Raspberry Pi 400</b>, a
+  <b>Raspberry Pi 5</b> or a <b>Raspberry Pi 500</b>. A heatsink is recommended; a fan only in a closed case or a hot
+  room. On a Pi 5, MetalNext turns on a fan connected to the board's fan connector at 65 °C, and off at 55 °C.</li>
+  <li>About <b>1.2 GB</b> free on the card for NextZXOS and its card image, more with a larger image (section 4).</li>
+  <li>A <b>USB keyboard</b>: the Next is a computer, and NextZXOS is typed. Up to four USB pads and a USB mouse
+  are optional.</li>
+</ul>
+<p class="tip"><b>The Raspberry Pi 5 and 500</b> have been tried on few boards so far. If you try MetalNext on yours,
+please tell us how it goes.</p>
+
+<h2 id="nextzxos"><span class="n">3.</span> NextZXOS</h2>
+<p>NextZXOS, the ZX Spectrum Next's operating system, and its firmware are SpecNext's software, free from specnext.com.
+MetalNext doesn't include them: it downloads them for you, or you copy them from a computer. Then it makes the Next's
+card from them (section 4).</p>
+
+<h3>3.1 Download it from MetalNext</h3>
+<p>While the card has neither NextZXOS's files nor a card image, MetalNext opens in NEXTZXOS, and the foot line says
+"NextZXOS isn't on this card: D to download it from specnext.com".</p>
+<figure><img src="images/nextzxos-offer.png" alt="The download offer" width="1280" height="720">
+<figcaption>A new card: NEXTZXOS offers the download.</figcaption></figure>
+<ol class="steps">
+  <li>Press <kbd>D</kbd> (a pad's X). DOWNLOAD NEXTZXOS says what it will fetch: SpecNext's
+  <code>sn-lite-26.11a.zip</code>, 54 MB, into <code>METALNEXT/sn-lite-26.11a/</code>.
+  <figure><img src="images/download-question.png" alt="Download NextZXOS" width="1280" height="720"></figure></li>
+  <li>Press <kbd>Enter</kbd>. MetalNext downloads the zip, checks it, and unpacks it, checking each file: about 5
+  minutes on a cable, longer on Wi-Fi. <kbd>Esc</kbd> stops it at any moment, and nothing half-made is left on the card.
+  <figure><img src="images/download-progress.png" alt="Downloading NextZXOS" width="1280" height="720"></figure></li>
+  <li>When it is done, MAKE THE CARD IMAGE opens by itself (section 4).</li>
+</ol>
+<p>It needs the network: a cable, or Wi-Fi joined in NETWORK
+(<a href="https://retrometalproject.github.io/launcher/en.html#network">RetroMetal guide, 5</a>).</p>
+
+<h3>3.2 Or copy it from a computer</h3>
+<p>On specnext.com's download page, <a href="https://www.specnext.com/latestdistro/">specnext.com/latestdistro</a>,
+download <b>sn-lite</b>, "System/Next distribution, lightweight version": <code>sn-lite-26.11a.zip</code>, about
+57 MB. A newer version, when there is one, works the same way.</p>
+<p>On the card, make a folder <code>sn-lite</code> inside <code>METALNEXT</code>, and unzip the package into it. The
+zip's files have no folder of their own: about 770 files in 117 folders, 102 MB in all.</p>
+<pre class="tree">METALNEXT/
+  sn-lite/
+    TBBLUE.FW          <span class="c">the Next's firmware: it must be here</span>
+    machines/
+    nextzxos/
+    apps/, demos/, dot/, games/ ...</pre>
+<p>Check that the firmware is at <code>METALNEXT/sn-lite/TBBLUE.FW</code>. If your unzip tool made one more folder
+(<code>METALNEXT/sn-lite/sn-lite-26.11a/TBBLUE.FW</code>), move that folder's contents up into
+<code>sn-lite</code>. With a network, you can also copy the files without taking the card out, through the file
+server (<a href="https://retrometalproject.github.io/launcher/en.html#network">RetroMetal guide, 5.2</a>).</p>
+
+<h2 id="image"><span class="n">4.</span> The NextZXOS card image</h2>
+<p>A real Next starts from its SD card, which holds NextZXOS. MetalNext keeps that card as one file,
+<code>METALNEXT/nextzxos.img</code>, and makes it from NextZXOS's files (section 3). It needs the image's size free on
+the card: 1 GB by default.</p>
+<ol class="steps">
+  <li>After a download, MAKE THE CARD IMAGE opens by itself. After copying the files yourself: NEXTZXOS,
+  <code>METALNEXT</code>, the cursor on the folder, and press <kbd>M</kbd> (a pad's X).</li>
+  <li>MetalNext says what it will do: the files, the image, its SIZE and the card's free space. <kbd>←</kbd>
+  <kbd>→</kbd> choose the size, from 512 MB to 4 GB (1 GB by default).
+  <figure><img src="images/make-question.png" alt="Make the card image" width="1280" height="720"></figure></li>
+  <li>Press <kbd>Enter</kbd> to make it (<kbd>Esc</kbd> cancels, also while it is being made). It takes about a
+  minute; the screen shows the progress. Don't switch off meanwhile.
+  <figure><img src="images/make-progress.png" alt="Making the card image" width="1280" height="720"></figure></li>
+  <li>When it is done, NEXTZXOS lists <code>nextzxos.img</code>.
+  <figure><img src="images/image-made.png" alt="The image made" width="1280" height="720"></figure></li>
+</ol>
+<p>NextZXOS's folder is no longer needed: delete it to free the space, or keep it to make the image again. Making it
+again replaces <code>nextzxos.img</code>, and whatever you had copied into it.</p>
+<p><b>Another size later:</b> in NEXTZXOS, put the cursor on <code>nextzxos.img</code> and press <kbd>M</kbd>: RESIZE
+IMAGE. <kbd>←</kbd> <kbd>→</kbd> choose the new size, <kbd>Enter</kbd> resizes. MetalNext copies the image's files
+into a new image of that size, verifies the copy (<kbd>Esc</kbd> skips the verification), and keeps the original as
+<code>nextzxos-old.img</code>. Then it offers to delete the original: <kbd>Enter</kbd>, then <kbd>Enter</kbd> again;
+<kbd>Esc</kbd> keeps it. The card needs the new size free while both exist.</p>
+<figure><img src="images/resize.png" alt="Resize image" width="1280" height="720"></figure>
+
+<h2 id="outer"><span class="n">5.</span> The outer screen, and two ways to play</h2>
+<h3>5.1 The outer screen</h3>
+<p>This is MetalNext's own screen, shown while no program is running. It has seven sections across the top:</p>
+<ul>
+  <li><b>GAMES</b>: the programs (<code>.nex</code>) and saved states on the card;</li>
+  <li><b>NEXTZXOS</b>: card images, such as NextZXOS's;</li>
+  <li><b>FILES</b>, <b>INPUT</b>, <b>NETWORK</b>: as in the launcher
+  (<a href="https://retrometalproject.github.io/launcher/en.html#files">RetroMetal guide, 8 to 10</a>);</li>
+  <li><b>SETTINGS</b>: the video and the sound (section 10);</li>
+  <li><b>ABOUT</b>: the version, the credits and the technical details.</li>
+</ul>
+<table class="keys">
+  <tr><th>Keyboard</th><th>Pad</th><th></th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>←</kbd> <kbd>→</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd> <kbd>Tab</kbd></td><td>LB, RB</td><td>the previous or next section</td></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>d-pad up, down</td><td>move</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>d-pad left, right</td><td>in a list, a page; on a row shown &lt; value &gt;, change it</td></tr>
+  <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td></td><td>the first, the last</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>A, Start</td><td>open a folder, or start a program or image</td></tr>
+  <tr><td><kbd>Esc</kbd>, <kbd>Backspace</kbd></td><td>B</td><td>up a folder</td></tr>
+</table>
+<p>The line at the foot of the screen shows the keys each section uses. On a TV, where not every section's name fits, a
+triangle at the edge of the header shows there are more.</p>
+
+<h3>5.2 Two ways to play</h3>
+<ul>
+  <li><b>Fast mode:</b> GAMES lists the <code>.nex</code> programs on the card; <kbd>Enter</kbd> starts one at once.
+  Programs can be anywhere on the card, and states can be saved and loaded.</li>
+  <li><b>NextZXOS mode:</b> NEXTZXOS, <code>nextzxos.img</code>: the machine boots as a real Next does, with NextZXOS's own
+  menu and Browser. NextZXOS sees only the files inside the image, so programs are copied into it first
+  (section 9).</li>
+</ul>
+<p>Both need the NextZXOS image, made once (section 4). A program started before it exists says "NextZXOS first", or
+"Make card image first" when NextZXOS's files are already on the card.</p>
+
+<h2 id="play"><span class="n">6.</span> Play</h2>
+<h3>6.1 Your programs (fast mode)</h3>
+<p>Programs for the ZX Spectrum Next (<code>.nex</code>) and MetalNext's states (<code>.nxs</code>) start from
+GAMES. Copy them onto the card from a computer, or through the file server, best into <code>METALNEXT/GAMES</code>,
+where GAMES opens; any other folder works too. NextZXOS's own folder has some to start with, in
+<code>games/Next/</code>. Put the cursor on one and press <kbd>Enter</kbd>.</p>
+<figure><img src="images/games.png" alt="GAMES" width="1280" height="720">
+<figcaption>GAMES, at <code>METALNEXT/GAMES</code>, with Nextoid copied from NextZXOS's <code>games/Next/</code>.</figcaption></figure>
+<p>The first program after a new NextZXOS image shows "PREPARING NEXTZXOS" once, for a few seconds, while MetalNext
+starts NextZXOS and keeps it ready for every program after it.</p>
+<figure><img src="images/preparing.png" alt="Preparing NextZXOS" width="1280" height="720">
+<figcaption>Once, before the first program after a new image.</figcaption></figure>
+<p>A program sees the whole card as its drive, with its own folder as the current one, as NextZXOS gives it: a game
+that loads or saves files finds them beside it. Other formats, such as tapes and snapshots, run in NextZXOS mode,
+through its Browser. To leave a program, open the menu with <kbd>F12</kbd> (a pad's Home) and choose EXIT TO MENU
+(section 8).</p>
+
+<h3>6.2 NextZXOS mode</h3>
+<p>In NEXTZXOS, put the cursor on <code>nextzxos.img</code> and press <kbd>Enter</kbd>. The machine boots as a Next
+does:</p>
+<ol class="steps">
+  <li>The firmware's TBBlue screen, for a few seconds. <kbd>Space</kbd> held here opens the firmware's own menu.
+  <figure><img src="images/tbblue.png" alt="TBBlue" width="1280" height="720"></figure></li>
+  <li>The first time, NextZXOS's welcome pages: <kbd>Enter</kbd> shows the next one, <kbd>Space</kbd> starts NextZXOS,
+  <kbd>D</kbd> stops them appearing again.
+  <figure><img src="images/welcome.png" alt="Welcome to NextZXOS" width="1280" height="720"></figure></li>
+  <li>NextZXOS's menu: the Browser, the Command Line, NextBASIC and more.
+  <figure><img src="images/nextzxos-menu.png" alt="NextZXOS's menu" width="1280" height="720"></figure></li>
+</ol>
+<p>The Browser shows the files inside the image, such as the folder made with File Commander in section 9. Its keys
+are at the foot of its screen; <kbd>Enter</kbd> loads a program.</p>
+<figure><img src="images/nextzxos-browser.png" alt="The Browser" width="1280" height="720">
+<figcaption>The Browser at C:/: MYGAMES is the folder made in section 9, with the program copied there.</figcaption></figure>
+<p>NextZXOS's own guide is in its menu (Guide), and on specnext.com. In NextZXOS mode there are no states (the menu
+hides those rows). To leave it, <kbd>F12</kbd>, EXIT TO MENU. NextZXOS's clock is the Pi's, once the Pi has set it
+from the network.</p>
+<p>At the next start MetalNext boots straight into NextZXOS, as a Next does with its card. To get the outer screen
+instead, hold <kbd>F12</kbd>, <kbd>Esc</kbd> or a pad's Home while MetalNext starts.</p>
+
+<h2 id="controls"><span class="n">7.</span> Controls</h2>
+<h3>7.1 The keyboard</h3>
+<p>The PC keyboard is the Next's, by the keys' positions (any layout):</p>
+<table class="keys">
+  <tr><th>PC key</th><th>The Next's</th></tr>
+  <tr><td>Letters, digits, <kbd>Enter</kbd>, <kbd>Space</kbd></td><td>the same</td></tr>
+  <tr><td><kbd>Shift</kbd></td><td>CAPS SHIFT</td></tr>
+  <tr><td><kbd>Ctrl</kbd>, <kbd>Alt</kbd></td><td>SYMBOL SHIFT</td></tr>
+  <tr><td><kbd>Backspace</kbd></td><td>DELETE</td></tr>
+  <tr><td>The arrows</td><td>the cursor keys</td></tr>
+  <tr><td><kbd>Caps Lock</kbd></td><td>CAPS LOCK</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>BREAK</td></tr>
+  <tr><td><kbd>Tab</kbd></td><td>TRUE VIDEO</td></tr>
+  <tr><td>The key above <kbd>Tab</kbd></td><td>EDIT</td></tr>
+  <tr><td>The two keys right of <kbd>P</kbd></td><td>INV VIDEO, GRAPH</td></tr>
+  <tr><td>The key left of <kbd>Enter</kbd> (<kbd>#</kbd>; <kbd>ç</kbd> on a Spanish keyboard, <kbd>\</kbd> on a US one)</td><td>EXTEND</td></tr>
+  <tr><td>The keypad's digits and <kbd>Enter</kbd></td><td>the digits, ENTER</td></tr>
+  <tr><td><kbd>,</kbd> <kbd>.</kbd> <kbd>;</kbd> <kbd>'</kbd> <kbd>-</kbd> <kbd>=</kbd> <kbd>/</kbd></td><td>the same symbols</td></tr>
+  <tr><td><kbd>F1</kbd>, <kbd>F4</kbd></td><td>the Next's hard and soft reset (a program starts again)</td></tr>
+  <tr><td><kbd>F3</kbd></td><td>50 or 60 Hz, when the program allows it</td></tr>
+  <tr><td><kbd>F6</kbd></td><td>VIDEO CROP, on HDMI at 720p and 1080p (10.1)</td></tr>
+  <tr><td><kbd>F7</kbd></td><td>VIDEO SCALING, on HDMI at 720p and 1080p (10.1)</td></tr>
+  <tr><td><kbd>F8</kbd></td><td>the CPU's speed, 3.5, 7, 14 or 28 MHz, when the program allows it</td></tr>
+  <tr><td><kbd>F9</kbd></td><td>the Next's NMI button, when the program allows it</td></tr>
+  <tr><td><kbd>F10</kbd></td><td>the Next's DRIVE button, when the program allows it</td></tr>
+  <tr><td><kbd>F11</kbd></td><td>MetalNext's figures at the top right, on or off: the speed, the load, the Pi's
+  temperature</td></tr>
+  <tr><td><kbd>F12</kbd></td><td>MetalNext's menu (section 8); held 2 seconds, back to the launcher</td></tr>
+</table>
+
+<h3>7.2 Pads</h3>
+<p>USB pads are the Next's Mega Drive pads, on its two joystick ports: players 1 and 2 (INPUT shows which pad is
+which player: <a href="https://retrometalproject.github.io/launcher/en.html#input">RetroMetal guide, 9</a>). A program
+reads them as the joystick it asks for (Kempston, Mega Drive, Sinclair, cursor), as on a Next.</p>
+<p>Pads connect by their USB cable; Bluetooth isn't used. MetalNext takes Xbox 360 pads, wired (Microsoft's and other
+makers'), Xbox One and Xbox Series X|S pads, and Sony's DualShock 3 and DualShock 4. Other USB pads get a default
+layout. Any pad's buttons can be changed in INPUT
+(<a href="https://retrometalproject.github.io/launcher/en.html#input">RetroMetal guide, 9.1</a>).</p>
+<table class="keys">
+  <tr><th>Pad</th><th>The Next's pad</th></tr>
+  <tr><td>D-pad or left stick</td><td>the directions</td></tr>
+  <tr><td>The bottom button (A on an Xbox pad)</td><td>B, fire 1</td></tr>
+  <tr><td>The right button</td><td>C, fire 2</td></tr>
+  <tr><td>The left button</td><td>A</td></tr>
+  <tr><td>Start</td><td>Start</td></tr>
+  <tr><td>LB, the top button, RB</td><td>X, Y, Z</td></tr>
+  <tr><td>Select</td><td>Mode</td></tr>
+  <tr><td>Home, or Select + Start held 1 second</td><td>MetalNext's menu</td></tr>
+</table>
+
+<h3>7.3 The mouse</h3>
+<p>A USB mouse is the Next's Kempston mouse, for the programs that use one.</p>
+
+<h2 id="menu"><span class="n">8.</span> The menu during a game</h2>
+<p><kbd>F12</kbd> (a pad's Home) opens MetalNext's menu over the paused program; <kbd>F12</kbd> again, or CONTINUE,
+closes it. <kbd>↑</kbd> <kbd>↓</kbd> choose a row, <kbd>←</kbd> <kbd>→</kbd> change it, <kbd>Enter</kbd> does it.</p>
+<figure><img src="images/menu.png" alt="The menu during a game" width="1280" height="720">
+<figcaption>The menu over Nextoid.</figcaption></figure>
+<table class="keys">
+  <tr><th>Row</th><th></th></tr>
+  <tr><td>CONTINUE</td><td>back to the program</td></tr>
+  <tr><td>SAVE STATE</td><td>saves the whole machine in a slot (1 to 9, A to Z), beside the program, as
+  <code>name.st1</code> and so on, about 2 MB; GAMES counts them ("2 SAVES")</td></tr>
+  <tr><td>LOAD STATE</td><td>loads one back</td></tr>
+  <tr><td>VIDEO CROP</td><td>how much of the picture an HDMI display at 720p or 1080p shows, as <kbd>F6</kbd>
+  (10.1)</td></tr>
+  <tr><td>VIDEO SCALING</td><td>AREA, HW 2X or INTEGER, as <kbd>F7</kbd> (10.1)</td></tr>
+  <tr><td>TIMING</td><td>MACHINE (the default): the program's true speed and sound, but on a display at another rate
+  (a 60 Hz program on a 50 Hz display, or the reverse) the movement may judder. VIDEO: smooth movement, but there the
+  program runs faster or slower, and its sound higher or lower. Both are the same when the display runs at the
+  program's rate.</td></tr>
+  <tr><td>VIDEO MODE</td><td>the video mode, as in SETTINGS
+  (<a href="https://retrometalproject.github.io/launcher/en.html#settings">RetroMetal guide, 10.1</a>)</td></tr>
+  <tr><td>OSD</td><td>MetalNext's figures on or off, as <kbd>F11</kbd></td></tr>
+  <tr><td>NMI</td><td>presses the Next's NMI button as the program resumes</td></tr>
+  <tr><td>RESET</td><td>starts the program again; in NextZXOS mode, a SOFT or HARD reset: <kbd>Enter</kbd>, then
+  <kbd>Enter</kbd> again</td></tr>
+  <tr><td>DRIVE</td><td>presses the Next's DRIVE button as the program resumes</td></tr>
+  <tr><td>CONTROLS</td><td>the keys and the pad on the screen, in four pages (<kbd>←</kbd> <kbd>→</kbd>)</td></tr>
+  <tr><td>EXIT TO MENU</td><td>back to the outer screen: <kbd>Enter</kbd>, then <kbd>Enter</kbd> again</td></tr>
+  <tr><td>EXIT TO LAUNCHER</td><td>back to the launcher: <kbd>Enter</kbd>, then <kbd>Enter</kbd> again</td></tr>
+</table>
+<p>A state saved in a slot can also start the program again from GAMES: renamed <code>name.nxs</code>, it is a
+program of its own. In NextZXOS mode the state rows are hidden.</p>
+
+<h2 id="copy"><span class="n">9.</span> Copying programs into the NextZXOS image</h2>
+<p>For NextZXOS mode, with File Commander, in FILES
+(<a href="https://retrometalproject.github.io/launcher/en.html#files">RetroMetal guide, 8</a>), step by step:</p>
+<ol class="steps">
+  <li>FILES, <kbd>Enter</kbd>: File Commander opens, the card in both panels.</li>
+  <li>In the left panel, go to the folder with your programs, for example <code>METALNEXT/GAMES</code>
+  (<kbd>Enter</kbd> opens a folder, <kbd>Backspace</kbd> goes up; typing a name's first letters jumps to it).</li>
+  <li><kbd>Tab</kbd> to the right panel, go to <code>METALNEXT</code>, put the cursor on <code>nextzxos.img</code> and
+  press <kbd>Enter</kbd>: the image opens as a folder, NextZXOS's own card.</li>
+  <li>Go into the folder the programs should go to, or make one: <kbd>F7</kbd>, its name, <kbd>Enter</kbd>.
+  <figure><img src="images/fm-newfolder.png" alt="A new folder in the image" width="1280" height="720"></figure></li>
+  <li><kbd>Tab</kbd> back to the left panel, mark the programs with <kbd>Ins</kbd> (or leave the cursor on one), and
+  press <kbd>F5</kbd>, then <kbd>Enter</kbd>.
+  <figure><img src="images/fm-copy.png" alt="Copy" width="1280" height="720"></figure>
+  They are copied into the image.
+  <figure><img src="images/fm-copied.png" alt="Copied" width="1280" height="720"></figure></li>
+  <li><kbd>F10</kbd>: back to FILES; the image is closed. In NextZXOS mode, the Browser finds them in that folder
+  (6.2).</li>
+</ol>
+
+<h2 id="settings"><span class="n">10.</span> SETTINGS and ABOUT</h2>
+<p>MetalNext's SETTINGS has the launcher's video rows, VIDEO OUTPUT and VIDEO MODE
+(<a href="https://retrometalproject.github.io/launcher/en.html#settings">RetroMetal guide, 10</a>), and these of its
+own:</p>
+<table class="keys">
+  <tr><th>Row</th><th></th></tr>
+  <tr><td>VIDEO CROP</td><td>how much of the picture shows, as <kbd>F6</kbd>; on HDMI at 720p and 1080p (10.1)</td></tr>
+  <tr><td>VIDEO SCALING</td><td>AREA, HW 2X or INTEGER, as <kbd>F7</kbd>; on HDMI at 720p and 1080p (10.1)</td></tr>
+  <tr><td>TIMING</td><td>as in the menu (section 8)</td></tr>
+  <tr><td>AUDIO OUTPUT</td><td>on HDMI, the sound by HDMI or by the 3.5 mm JACK (a Pi 3 or a Pi 4 Model B). A display
+  without sound, such as a DVI monitor, gets it on the jack. On composite the sound is always the jack's.</td></tr>
+  <tr><td>AUDIO GAIN</td><td>the volume: 1X, 2X, 4X or 8X, kept for HDMI and for the jack apart (the defaults: 2X on
+  HDMI, 4X on the jack). Above the default, "warning: audio may clip": the loudest sounds may distort.</td></tr>
+  <tr><td>AUDIO CHANNELS</td><td>STEREO (the default), or MONO: both sides mixed, the same sound in both, for a TV
+  with one speaker</td></tr>
+  <tr><td>LINK</td><td>for development; off on your card</td></tr>
+  <tr><td>RESTART</td><td>restarts the Pi, back into MetalNext: <kbd>Enter</kbd>, then <kbd>Enter</kbd> again</td></tr>
+  <tr><td>EXIT</td><td>back to the launcher: <kbd>Enter</kbd>, then <kbd>Enter</kbd> again</td></tr>
+  <tr><td>HIDDEN</td><td>the names kept out of the lists: the Pi's own files, and those listed in
+  <code>METALNEXT/ignore.txt</code> or in an <code>ignore.txt</code> at the card's top level (a name, or a path with
+  <code>/</code>, one a line; <code>*</code> stands for any characters)</td></tr>
+</table>
+<p><kbd>←</kbd> <kbd>→</kbd> change a row shown as &lt; value &gt;.</p>
+
+<h3>10.1 How the picture fills the display</h3>
+<p>The picture is the Next's whole screen, its border included, the same on HDMI and composite. On composite, 480p and
+576p it fills the screen. On HDMI at 720p and 1080p two settings choose how it fills the display, in SETTINGS, in the
+menu during a game, or with a key while playing:</p>
+<ul>
+  <li><b>VIDEO CROP</b> (<kbd>F6</kbd>): NONE shows the whole picture; 270P, 256P (the default), 240P and 216P show
+  only that many of its middle rows, larger.</li>
+  <li><b>VIDEO SCALING</b> (<kbd>F7</kbd>): AREA (the default) fills the display's height, smoothly; HW 2X doubles the
+  picture and lets the Pi scale it to the display; INTEGER is the sharpest, every pixel the same whole number of the
+  display's, inside a black frame.</li>
+</ul>
+<figure><img src="images/crop-none.png" alt="VIDEO CROP NONE" width="1280" height="720">
+<figcaption>VIDEO CROP NONE: the whole picture, border included.</figcaption></figure>
+<figure><img src="images/crop-256p.png" alt="VIDEO CROP 256P" width="1280" height="720">
+<figcaption>VIDEO CROP 256P, the default: the middle rows, larger.</figcaption></figure>
+<p><kbd>F6</kbd> and <kbd>F7</kbd> change them at once and show the choice for a second at the bottom right. The Pi's
+video hardware does the scaling, so the game keeps its speed.</p>
+
+<h3>10.2 ABOUT</h3>
+<p>ABOUT shows MetalNext's version and build, its licence and its credits. <kbd>Enter</kbd> shows the technical page,
+and <kbd>Enter</kbd> again goes back: the board, its processor, clock and temperature, the memory, the card's size and
+free space, the video mode and the display's name, the sound, the network and the USB devices. It is updated every
+second.</p>
+<figure><img src="images/about.png" alt="ABOUT" width="1280" height="720"></figure>
+<figure><img src="images/about-info.png" alt="ABOUT's technical page" width="1280" height="720">
+<figcaption>The technical page, updated every second.</figcaption></figure>
+<p>MetalNext is updated from the launcher's CATALOG
+(<a href="https://retrometalproject.github.io/launcher/en.html#catalog">RetroMetal guide, 6</a>). An update keeps
+<code>METALNEXT</code> as it is: your programs, your states, <code>nextzxos.img</code> and what you copied into it,
+and your settings.</p>
+
+<h2 id="trouble"><span class="n">11.</span> Troubleshooting</h2>
+<p>For the picture, the network and the pads, see the
+<a href="https://retrometalproject.github.io/launcher/en.html#trouble">RetroMetal guide's troubleshooting</a>.</p>
+<table class="keys">
+  <tr><th>What happens</th><th>What to do</th></tr>
+  <tr><td>"NextZXOS first", or "Make card image first"</td><td>The NextZXOS image isn't made yet: download NextZXOS
+  (3.1) or copy it (3.2), then make the image (section 4).</td></tr>
+  <tr><td>"Not downloaded: no network"</td><td>Plug in a cable, or JOIN your Wi-Fi in NETWORK, then <kbd>D</kbd>
+  again.</td></tr>
+  <tr><td>"Not a game for this machine"</td><td>The file isn't a Next program.</td></tr>
+  <tr><td>MetalNext starts straight into NextZXOS</td><td>NextZXOS mode is remembered. Hold <kbd>F12</kbd>,
+  <kbd>Esc</kbd> or a pad's Home while MetalNext starts.</td></tr>
+  <tr><td>A program stops responding</td><td><kbd>F12</kbd>, then RESET or EXIT TO MENU.</td></tr>
+  <tr><td>A pad does nothing in a program</td><td>INPUT: is it player 1 or 2? The program must also be set for a
+  joystick.</td></tr>
+  <tr><td>The picture is cut at the top and bottom, or small</td><td><kbd>F6</kbd>, VIDEO CROP: NONE shows all of it,
+  256P and the others less, larger; <kbd>F7</kbd>, VIDEO SCALING (10.1).</td></tr>
+  <tr><td>The sound is too quiet, or distorts</td><td>SETTINGS, AUDIO GAIN: higher or lower (section 10).</td></tr>
+  <tr><td>No sound from the HDMI display</td><td>On a Pi 3 or 4, SETTINGS, AUDIO OUTPUT: HDMI. A display without sound,
+  such as a DVI monitor, has it on the Pi's jack (section 10).</td></tr>
+</table>
+
+<h2 id="credits"><span class="n">12.</span> Credits and licences</h2>
+<p>MetalNext © 2026 David Programa. It is free software under the GNU General Public License, version 3; its
+source code is at <a href="https://github.com/RetroMetalProject/metalnext">github.com/RetroMetalProject/metalnext</a>.
+MetalNext's logo is not under the GPL. MetalNext is not affiliated with SpecNext Ltd.</p>
+<p>The emulation: <a href="https://github.com/jorgegv/jnext">jnext</a> (Jorge González Villalonga and the jnext
+contributors), whose code the NEX loader, the warm reset, the CTC, the RTC and the SD card follow, and in part the
+machine, the video, the sound and esxDOS's calls; <a href="https://github.com/jsanchezv/z80cpp">z80cpp</a> (José Luis
+Sánchez), the Z80 at 3.5 MHz; <a href="https://github.com/anotherlin/z80emu">z80emu</a> (Lin Ke-Fong), the Z80 at 7, 14
+and 28 MHz; the Next's boot ROM, the TBBlue firmware's loader (Garry Lancaster, Fabio Belavenuto and Victor Trucco;
+GPL v3).</p>
+<p>The platform: <a href="https://github.com/rsta2/circle">Circle</a> (Rene Stange) and
+<a href="https://github.com/smuehlst/circle-stdlib">circle-stdlib</a> (Stephan Mühlstrasser); the Pi 4's armstub
+(Raspberry Pi Ltd and Stephen Warren, modified for Circle; BSD); the Wi-Fi driver (Circle's, from Plan 9) and hostap's
+WPA supplicant (Jouni Malinen and its contributors; BSD); <a href="https://github.com/Mbed-TLS/mbedtls">Mbed TLS</a>
+(the Mbed TLS contributors; Apache 2.0), for NextZXOS's download; Project Nayuki's QR Code generator (MIT); the
+Terminus font (Dimitar Zhekov). The device trees are Linux's (GPL v2), the Wi-Fi chips' firmware Cypress's and
+Synaptics'.</p>
+<p>NextZXOS (Garry Lancaster) and <code>TBBLUE.FW</code> are SpecNext's software, downloaded from specnext.com
+under The Next License.</p>
+<p>Raspberry Pi is a trademark of Raspberry Pi Ltd. ZX Spectrum Next is SpecNext Ltd's; Sinclair and ZX Spectrum
+belong to their owners.</p>
+
+<footer>MetalNext 0.5.10 beta · © 2026 David Programa · <a href="https://retrometalproject.github.io/launcher/en.html">RetroMetal guide</a></footer>
+</main>
+</body>
+</html>

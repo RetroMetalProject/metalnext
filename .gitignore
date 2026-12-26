@@ -1,0 +1,10 @@
+# build.sh's and release.py's output (written by tools/github-export as .gitignore)
+*.o
+*.d
+*.elf
+*.img
+*.lst
+*.map
+build/
+out/
+__pycache__/

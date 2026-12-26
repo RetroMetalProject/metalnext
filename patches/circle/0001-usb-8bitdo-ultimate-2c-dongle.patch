@@ -1,0 +1,18 @@
+--- a/lib/usb/usbdevicefactory.cpp	2026-11-23 21:10:17.959938893 +0100
++++ b/lib/usb/usbdevicefactory.cpp	2026-11-23 21:10:17.972458115 +0100
+@@ -155,9 +155,14 @@
+ 	{
+ 		pResult = new CUSBGamePad8BitDoXInputDevice (pParent);
+ 	}
++	else if (pName->Compare ("ven2dc8-310a") == 0) // 8BitDo Ultimate 2C 2.4G dongle, a pad connected (RaspMetal)
++	{
++		pResult = new CUSBGamePad8BitDoXInputDevice (pParent);
++	}
+ 	else if (	pName->Compare ("ven2dc8-3107") == 0
+ 		 || pName->Compare ("ven2dc8-3109") == 0
+-		 || pName->Compare ("ven2dc8-3016") == 0)	// 8BitDo idle receiver
++		 || pName->Compare ("ven2dc8-3016") == 0	// 8BitDo idle receiver
++		 || pName->Compare ("ven2dc8-301c") == 0)	// 8BitDo Ultimate 2C dongle, no pad (RaspMetal)
+ 	{
+ 		pResult = new CUSBFunction (pParent);
+ 	}

@@ -1,0 +1,4 @@
+# The launcher's text for this app (key and value lines)
+title MetalNext
+kind system
+text ZX Spectrum Next.

@@ -1,0 +1,12 @@
+# The ZX Spectrum Next's default video modes (its programs run at 50 Hz, a frame a refresh; 60 Hz ones at 60):
+# tools/rpi install puts this in APPS/<slot>/ when the card has none; components/rmvideo rewrites it
+# when a mode is chosen in the menu's VIDEO row; components/rmapps copies it into app.txt
+# hdmi 1280x720 at 50 Hz
+hdmi_group=1
+hdmi_mode=19
+# composite pal progressive
+sdtv_mode=18
+sdtv_aspect=1
+disable_overscan=1
+# the GPU's filter for HW 2X, the game's own frame scaled to the display (the card's is 8, nearest)
+scaling_kernel=0
