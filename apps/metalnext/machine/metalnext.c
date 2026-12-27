@@ -155,6 +155,29 @@ static uint16_t Joystick (uint16_t p)			// a six-button pad as the Next's joysti
 			   | ((p & EMU_PAD6_X) ? 0x400 : 0) | ((p & EMU_PAD6_MODE) ? 0x800 : 0));
 }
 
+static void NcPad (void)				// player 1's pad as the NCJOY adapter's (nx_ncjoy.c); no pad: neutral,
+{							// as the adapter with none. Home stays the menu's, no pad's Share is known
+	static const struct { uint32_t from; uint16_t to; } Map[] =
+	{
+		{EMU_ANALOG_A, NX_NC_A}, {EMU_ANALOG_B, NX_NC_B}, {EMU_ANALOG_X, NX_NC_X}, {EMU_ANALOG_Y, NX_NC_Y},
+		{EMU_ANALOG_SELECT, NX_NC_BACK}, {EMU_ANALOG_START, NX_NC_START}, {EMU_ANALOG_L3, NX_NC_L3},
+		{EMU_ANALOG_R3, NX_NC_R3}, {EMU_ANALOG_LB, NX_NC_LB}, {EMU_ANALOG_RB, NX_NC_RB}, {EMU_ANALOG_UP, NX_NC_UP},
+		{EMU_ANALOG_DOWN, NX_NC_DOWN}, {EMU_ANALOG_LEFT, NX_NC_LEFT}, {EMU_ANALOG_RIGHT, NX_NC_RIGHT},
+	};
+	emu_analog_t p;
+	if (!emu_pad_analog (0, &p)) memset (&p, 0, sizeof p);
+	uint16_t b = 0;
+	for (unsigned i = 0; i < sizeof Map / sizeof Map[0]; i++) if (p.buttons & Map[i].from) b |= Map[i].to;
+	nx.nc_pad[0] = (uint8_t) (p.lx + 128);
+	nx.nc_pad[1] = (uint8_t) (p.ly + 128);
+	nx.nc_pad[2] = (uint8_t) (p.rx + 128);
+	nx.nc_pad[3] = (uint8_t) (p.ry + 128);
+	nx.nc_pad[4] = p.lt;
+	nx.nc_pad[5] = p.rt;
+	nx.nc_pad[6] = (uint8_t) b;
+	nx.nc_pad[7] = (uint8_t) (b >> 8);
+}
+
 static void Mouse (void)
 {
 	int dx, dy, wheel;
@@ -553,8 +576,10 @@ static void frame6 (const uint16_t pads[EMU_PADS])	// the pads as Mega Drive pad
 {							// joystick modes (NR 0x05) decide what it sees
 	Keyboard ();
 	Mouse ();
-	nx.joy[0] = Joystick (pads[0]);
-	nx.joy[1] = Joystick (pads[1]);
+	NcPad ();
+	const bool nc = nx_ncjoy_active ();		// player 1's pad is the adapter alone, on the right
+	nx.joy[0] = Joystick (pads[nc ? 1 : 0]);	// socket (its joystick lines released); player 2's goes to the left one
+	nx.joy[1] = nc ? 0 : Joystick (pads[1]);
 	// a frame the platform won't show (the first of two in a refresh: a 60 Hz program on a 50 Hz display) runs without
 	// its rows drawn (Pogie's 3.3 ms); the framebuffer keeps the last frame drawn. 640 wide: the core doubles
 	// a 320-wide row's pixels as it stores them
@@ -564,6 +589,7 @@ static void frame6 (const uint16_t pads[EMU_PADS])	// the pads as Mega Drive pad
 	{
 		Border (fb);
 	}
+	if (nx_ncjoy_rumble ()) emu_pad_rumble (0, 70);		// the adapter's pulse, about 70 ms (its guide)
 }
 
 static const int16_t *samples (int *n)		{ *n = 0; return NULL; }
@@ -641,7 +667,7 @@ static bool osd_line (char *label, size_t label_n, char *value, size_t value_n)
 // the inner menu's rows: NMI and DRIVE always; a program's states, or NextZXOS's two resets
 static int menu_caps (void)
 {
-	return EMU_CAP_NMI | (s_Full ? EMU_CAP_RESET_KINDS : EMU_CAP_STATES);
+	return EMU_CAP_NMI | EMU_CAP_DRIVE | (s_Full ? EMU_CAP_RESET_KINDS : EMU_CAP_STATES);
 }
 
 // a program from GAMES gone back to NextZXOS (a jump to 0, its NR 0x02 reset): on a Next

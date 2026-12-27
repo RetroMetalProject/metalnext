@@ -370,7 +370,11 @@ CEmuOuter::CEmuOuter (const emu_outer_t *pOuter)
 	m_bRecalled (false),
 	m_pRelease (0)
 {
-	for (int i = 0; i < pOuter->nlists; i++) m_Lists.emplace_back (pOuter->lists[i].exts);
+	for (int i = 0; i < pOuter->nlists; i++)
+	{
+		m_Lists.emplace_back (pOuter->lists[i].exts);
+		if (pOuter->state_ext != 0) m_Lists.back ().StateExt = pOuter->state_ext;	// RaspMetal
+	}
 #ifdef EMU_RMNET
 	// RaspMetal: the file server's page in the machine's name, title and decoration; PLAY ON THE PI for
 	// the kinds its lists show. Here, as every machine's screens are made from their description, MetalNext's own too
@@ -400,7 +404,10 @@ const char *const *CEmuOuter::IgnoreFiles (void)
 }
 
 const char *CEmuOuter::HiddenNote (void)		{ return "SD:/ignore.txt"; }
-std::string CEmuOuter::RememberPath (void)		{ return std::string (m_pOuter->lists[0].dir) + "/screens.txt"; }
+std::string CEmuOuter::RememberPath (void)
+{
+	return std::string (m_pOuter->lists[0].dir) + "/" + (m_pOuter->file_prefix != 0 ? m_pOuter->file_prefix : "") + "screens.txt";
+}
 std::string CEmuOuter::RememberKey (unsigned nList)	{ return "list" + std::to_string (nList); }
 const char *CEmuOuter::RememberHeader (void)	{ return "RetroMetal emu_platform: the outer screen's folders and section"; }
 const char *const *CEmuOuter::ListKeys (unsigned nList)	{ (void) nList; return 0; }

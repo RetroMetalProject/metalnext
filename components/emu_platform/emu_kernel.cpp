@@ -167,6 +167,42 @@ extern "C" bool emu_mouse (int *dx, int *dy, int *wheel, unsigned *buttons)
 	return s_pInput->GetMouse (dx, dy, wheel, buttons);
 }
 
+// RaspMetal: a pad with its analog controls (see emu_platform.h). The left stick and the buttons as GetPad
+// gives them (what is held in a pad's first seconds masked), the rest as the TEST shows it
+extern "C" bool emu_pad_analog (int player, emu_analog_t *pad)
+{
+	static const struct { u32 nFrom; uint32_t nTo; } Map[] =
+	{
+		{GamePadButtonA, EMU_ANALOG_A}, {GamePadButtonB, EMU_ANALOG_B}, {GamePadButtonX, EMU_ANALOG_X},
+		{GamePadButtonY, EMU_ANALOG_Y}, {GamePadButtonLB, EMU_ANALOG_LB}, {GamePadButtonRB, EMU_ANALOG_RB},
+		{GamePadButtonSelect, EMU_ANALOG_SELECT}, {GamePadButtonStart, EMU_ANALOG_START},
+		{GamePadButtonL3, EMU_ANALOG_L3}, {GamePadButtonR3, EMU_ANALOG_R3}, {GamePadButtonUp, EMU_ANALOG_UP},
+		{GamePadButtonDown, EMU_ANALOG_DOWN}, {GamePadButtonLeft, EMU_ANALOG_LEFT},
+		{GamePadButtonRight, EMU_ANALOG_RIGHT},
+	};
+	unsigned nButtons;
+	int x, y;
+	TRMPadState State;
+	if (!s_pInput->GetPad (player, &nButtons, &x, &y) || !s_pInput->GetPadInfo (player, 0, &State))
+	{
+		return false;
+	}
+	pad->lx = (int8_t) x;
+	pad->ly = (int8_t) y;
+	pad->rx = (int8_t) State.nRX;
+	pad->ry = (int8_t) State.nRY;
+	pad->lt = (uint8_t) State.nLT;
+	pad->rt = (uint8_t) State.nRT;
+	pad->buttons = 0;
+	for (const auto &M : Map) if (nButtons & M.nFrom) pad->buttons |= M.nTo;
+	return true;
+}
+
+extern "C" bool emu_pad_rumble (int player, unsigned ms)
+{
+	return s_pInput->Rumble (player, ms);
+}
+
 // RaspMetal (zepto8): this boot's display rate (see emu_platform.h)
 extern "C" int emu_display_hz (void)
 {
@@ -396,6 +432,8 @@ private:
 	void SaveBattery (boolean bForce);
 	char StateChar (int nSlot) const	{ return nSlot <= 9 ? '0' + nSlot : 'A' + nSlot - 10; }
 	std::string Path (const TGameFile &rGame, const char *pSuffix) const;	// beside the game
+	std::string OwnFile (const char *pName) const;	// RaspMetal
+	const char *StateExt (void) const;
 	int StartPath (const std::string &rPath);	// RaspMetal: a game anywhere on the card, started; -1: not
 	void BuildEntries (void);
 	TEmuUIFrame UIFrame (unsigned nBuffer);		// RaspMetal: what the machine's screens draw into
@@ -954,6 +992,18 @@ boolean CEmuKernel::Initialize (void)
 	return TRUE;
 }
 
+// RaspMetal: a machine that shares its folder keeps its own files under its own names
+std::string CEmuKernel::OwnFile (const char *pName) const
+{
+	return std::string (m_pMachine->dir) + "/" + 
+	       (m_pMachine->outer != 0 && m_pMachine->outer->file_prefix != 0 ? m_pMachine->outer->file_prefix : "") + pName;
+}
+
+const char *CEmuKernel::StateExt (void) const
+{
+	return m_pMachine->outer != 0 && m_pMachine->outer->state_ext != 0 ? m_pMachine->outer->state_ext : ".st";
+}
+
 std::string CEmuKernel::Path (const TGameFile &rGame, const char *pSuffix) const
 {
 	return (rGame.Dir.empty () ? std::string () : rGame.Dir + "/") + rGame.Name + pSuffix;
@@ -961,7 +1011,7 @@ std::string CEmuKernel::Path (const TGameFile &rGame, const char *pSuffix) const
 
 void CEmuKernel::LoadSettings (void)
 {
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/settings.txt").c_str (), "r");
+	FILE *pFile = fopen (OwnFile ("settings.txt").c_str (), "r");
 	if (pFile == 0)
 	{
 		ApplySound ();
@@ -1062,7 +1112,7 @@ boolean CEmuKernel::SoundOnJack (void) const
 
 void CEmuKernel::SaveSettings (void)
 {
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/settings.txt").c_str (), "w");
+	FILE *pFile = fopen (OwnFile ("settings.txt").c_str (), "w");
 	if (pFile == 0)
 	{
 		return;
@@ -1165,7 +1215,7 @@ void CEmuKernel::Scan (void)
 			{
 				const std::string Suffix = rOther.substr (Game.Name.size ());
 				Game.bSave |= Suffix == ".sav";
-				Game.nStates += Suffix.compare (0, 3, ".st") == 0 ? 1 : 0;
+				Game.nStates += Suffix.compare (0, 3, StateExt ()) == 0 ? 1 : 0;
 			}
 		}
 		m_Games.push_back (Game);
@@ -1349,7 +1399,8 @@ boolean CEmuKernel::Load (unsigned nGame)
 		{
 			free (m_pRom);
 			m_pRom = 0;
-			m_Message = "Not a game for this machine: " + rGame.Name;
+			const char *pWhy = m_pMachine->load_error != 0 ? m_pMachine->load_error () : 0;	// RaspMetal
+			m_Message = pWhy != 0 ? std::string (pWhy) : "Not a game for this machine: " + rGame.Name;
 			return FALSE;
 		}
 	}
@@ -1655,7 +1706,7 @@ void CEmuKernel::RememberRow (int k)
 void CEmuKernel::LoadGameRows (void)
 {
 	m_GameRows.clear ();
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/games.txt").c_str (), "r");
+	FILE *pFile = fopen (OwnFile ("games.txt").c_str (), "r");
 	if (pFile == 0) return;
 	char Line[400];
 	while (fgets (Line, sizeof Line, pFile) != 0 && m_GameRows.size () < 4000)
@@ -1670,7 +1721,7 @@ void CEmuKernel::LoadGameRows (void)
 
 void CEmuKernel::SaveGameRows (void)
 {
-	FILE *pFile = fopen ((std::string (m_pMachine->dir) + "/games.txt").c_str (), "w");
+	FILE *pFile = fopen (OwnFile ("games.txt").c_str (), "w");
 	if (pFile == 0) return;
 	fprintf (pFile, "# RetroMetal emu_platform: the games' own rows: row value path\n");
 	for (const TGameRow &r : m_GameRows) fprintf (pFile, "%d %d %s\n", r.nRow + 1, r.nValue, r.Path.c_str ());
@@ -1722,7 +1773,7 @@ void CEmuKernel::BuildMenu (void)
 				if (m_nLoaded >= 0)
 				{
 					FILE *pState = fopen (Path (m_Games[m_nLoaded],
-							std::string (".st").append (1, StateChar (m_nSlot)).c_str ()).c_str (), "rb");
+							std::string (StateExt ()).append (1, StateChar (m_nSlot)).c_str ()).c_str (), "rb");
 					m_bStateThere = pState != 0;
 					if (pState != 0)
 					{
@@ -1789,7 +1840,7 @@ void CEmuKernel::BuildMenu (void)
 			if (!(nCaps & EMU_CAP_NMI)) continue;
 			pLabel = "NMI";		bValue = false;	break;
 		case MenuDrive:
-			if (!(nCaps & EMU_CAP_NMI)) continue;
+			if (!(nCaps & EMU_CAP_DRIVE)) continue;
 			pLabel = "DRIVE";	bValue = false;	break;
 		case MenuExit:
 			if (m_bStandalone) continue;		// RaspMetal: no launcher to go back to
@@ -1870,7 +1921,7 @@ boolean CEmuKernel::MenuDo (void)
 	{
 		m_nStateChecked = -1;		// RaspMetal: the file now there
 
-		const std::string File = Path (m_Games[m_nLoaded], std::string (".st").append (1, StateChar (m_nSlot)).c_str ());
+		const std::string File = Path (m_Games[m_nLoaded], std::string (StateExt ()).append (1, StateChar (m_nSlot)).c_str ());
 		const int nResult = m_pMachine->state_save (File.c_str ());
 		const boolean bOK = nResult == 0;
 		// RaspMetal: ESP_ERR_NOT_SUPPORTED, no states for this game (MetalNext's full mode)
@@ -1881,7 +1932,7 @@ boolean CEmuKernel::MenuDo (void)
 	}
 	case MenuLoad:
 	{
-		const std::string File = Path (m_Games[m_nLoaded], std::string (".st").append (1, StateChar (m_nSlot)).c_str ());
+		const std::string File = Path (m_Games[m_nLoaded], std::string (StateExt ()).append (1, StateChar (m_nSlot)).c_str ());
 		const int nResult = m_pMachine->state_load (File.c_str ());
 		const boolean bOK = nResult == 0;
 		if (bOK)
@@ -2178,7 +2229,7 @@ void CEmuKernel::HandleKey (unsigned nKey)
 	switch (m_State)
 	{
 	case StateGame:
-		if (nKey == RMKeyF1 + 10 && !m_pMachine->fkeys_own)	// RaspMetal: F11, the OSD (fkeys_own: the machine's)
+		if (nKey == RMKeyF1 + 10 && (!m_pMachine->fkeys_own || m_pMachine->f11_osd))	// RaspMetal: F11, the OSD (fkeys_own: the machine's)
 		{
 			SetOsd (!m_bOsd);
 			return;
@@ -4283,7 +4334,7 @@ void CEmuKernel::DoRequest (void)
 			break;
 		}
 		const std::string File = Path (m_Games[m_nLoaded],
-					       std::string (".st").append (1, StateChar (m_nRequestArg)).c_str ());
+					       std::string (StateExt ()).append (1, StateChar (m_nRequestArg)).c_str ());
 		if (m_Request == RequestStateSave)
 		{
 			m_nRequestResult = m_pMachine->state_save (File.c_str ());

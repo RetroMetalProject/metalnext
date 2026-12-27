@@ -233,6 +233,12 @@ typedef struct
 	uint8_t uart_sel;
 	struct { uint16_t lsb, rx_head, rx_n; uint8_t msb, frame, tx_head, tx_n; bool busy, ovf; int32_t end, start;
 		 uint8_t rx[512], tx[64]; } uart[2];
+	// the NCJOY adapter on the right joystick socket (nx_ncjoy.c): the session, the command's bytes matched,
+	// the packet under way (pos 12: none) and its number; times in the frame's master cycles: the next byte's arrival,
+	// the next packet's start, the last "NCJOY", the last byte from the machine. nc_pad: the pad as the platform sets it,
+	// the packet's bytes 3 to 10: LX LY RX RY (128 the centre, Y down), LT RT, the buttons (NX_NC_*) low and high
+	struct { bool on, rumble; uint8_t match, pos, seq, pkt[12]; int32_t next, due, renewed, last; } nc;
+	uint8_t nc_pad[8];
 	uint8_t dm_ctl;			// port 0xE3: CONMEM (bit 7), MAPRAM (6, sticky), the bank (3-0)
 	bool p3_special_old;		// the +3's all-RAM paging was on at the last change
 
@@ -449,6 +455,19 @@ extern void (*nx_dac_log) (int ch, uint8_t value, uint32_t mc);
 extern void (*nx_ay_log) (int chip, int reg, uint8_t value, uint32_t mc);	// each AY register write that lands
 uint32_t nx_ins_mc (void);			// the CPU's instruction under way: its start's master cycle
 uint16_t nx_cpu_pc (void);			// the CPU's PC, whichever core runs it
+// nx_ncjoy.c: the NCJOY adapter; its buttons
+enum { NX_NC_A = 0x0001, NX_NC_B = 0x0002, NX_NC_X = 0x0004, NX_NC_Y = 0x0008, NX_NC_BACK = 0x0010, NX_NC_GUIDE = 0x0020,
+       NX_NC_START = 0x0040, NX_NC_L3 = 0x0080, NX_NC_R3 = 0x0100, NX_NC_LB = 0x0200, NX_NC_RB = 0x0400, NX_NC_UP = 0x0800,
+       NX_NC_DOWN = 0x1000, NX_NC_LEFT = 0x2000, NX_NC_RIGHT = 0x4000, NX_NC_SHARE = 0x8000 };
+void nx_ncjoy_reset (void);
+bool nx_ncjoy_active (void);				// a program is reading it: the right socket's joystick lines are released
+bool nx_ncjoy_rumble (void);				// a rumble asked for since the last call
+uint8_t nx_ncjoy_crc (const uint8_t *p, int n);
+void nx_ncjoy_byte (uint8_t v, int32_t t);
+int32_t nx_ncjoy_next (void);
+void nx_ncjoy_to (int32_t mc);
+void nx_ncjoy_rebase (int32_t frame);
+void nx_uart_joy_rx (uint8_t v, int32_t t);		// nx_machine.c: a byte arrived on the right socket's pin 9
 void nx_joy_keymap_reset (void);			// the joysticks' keymap as the COE (a reset; a state without one)
 extern uint8_t nx_dac_src;			// a DAC or AY write's source: 0 the CPU, 1 the DMA, 2 the copper, 3 the CPU through a NextREG
 

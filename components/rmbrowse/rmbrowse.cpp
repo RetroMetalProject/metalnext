@@ -135,7 +135,7 @@ void CRMBrowseList::Read (const TRMBrowseCard &rCard, const CRMBrowseIgnore &rIg
 			{
 				if (rO.bDir || rO.Name.size () != Base.size () + 4
 				    || strncasecmp (rO.Name.c_str (), Base.c_str (), Base.size ()) != 0) continue;
-				R.nSaves += strncasecmp (rO.Name.c_str () + Base.size (), ".st", 3) == 0;
+				R.nSaves += strncasecmp (rO.Name.c_str () + Base.size (), StateExt.c_str (), 3) == 0;
 				R.bBattery |= strcasecmp (rO.Name.c_str () + Base.size (), ".sav") == 0;
 			}
 			Files.push_back (R);

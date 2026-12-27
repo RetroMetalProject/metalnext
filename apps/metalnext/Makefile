@@ -14,11 +14,11 @@ COMPONENTS = rmlink rmfiles rmsettings rmapps rmui rmlook rmbrowse rminput rminp
 
 include ../../mk/circle-stdlib.mk
 
-OBJS	= main.o machine/metalnext.o nxui.o emu_card.o nxmake.o nxmake_pi.o emu_files.o fm.o fmscreen.o fmkeys.o fmhost.o rmfat32.o rmimagedevice.o nx_machine.o nx_video.o nx_state.o nx_sound.o nx_nex.o nx_esxdos.o nx_sd.o nx_rtc.o nx_warm.o nx_ctc.o \
+OBJS	= main.o machine/metalnext.o nxui.o emu_card.o nxmake.o nxmake_pi.o emu_files.o fm.o fmscreen.o fmkeys.o fmhost.o rmfat32.o rmimagedevice.o nx_machine.o nx_ncjoy.o nx_video.o nx_state.o nx_sound.o nx_nex.o nx_esxdos.o nx_sd.o nx_rtc.o nx_warm.o nx_ctc.o \
 	  nx_bootrom.o z80emu.o nx_z80latch.o nx_cpu35.o z80.o z80n.o \
 	  emu_kernel.o rmfan.o emu_screens.o emu_outer.o rminputui.o rminputui_pi.o rmui.o rmlook.o rmlookvideo.o rmbrowse.o rmlink.o rmsettings.o rmclock.o rmnet.o udpconnection.o rmnetui.o rmnetui_pi.o rmfileserver.o qrcodegen.o rmfiles.o rmimage.o rmapps.o rminput.o rmpadmap.o \
 	  rmvideo.o \
-	  rmsound.o usbdevicefactory.o usbgamepadxboxone.o \
+	  rmsound.o usbdevicefactory.o usbgamepadxboxone.o usbgamepadxbox360.o usbgamepad8bitdo.o usbgamepadps4.o usbgamepadswitchpro.o \
 	  nxget.o rmhttps.o rmunzip.o dnsclient.o tcpconnection.o	# NextZXOS's download (nxget.h; Circle's DNS and TCP patched: 0005, 0006)
 
 C_STANDARD = -std=gnu17

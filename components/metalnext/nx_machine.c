@@ -1966,7 +1966,7 @@ static void Raise (int dev, uint32_t te)		// a device's request at edge te: its 
 // A byte written while its channel is idle starts on the next master cycle; it takes the prescaler times the frame's
 // bits (1 + 5-8 + parity + 1-2 stop), fixed as it starts, and the next one starts as it ends, else the TX empty
 // request (NR 0xC6 bit 2, 6). With nothing attached the byte enters its own channel's RX FIFO as it starts (jnext's
-// loopback; on the joystick's pin instead while NR 0x0B gives it the channel): an RX request when near full (384) or,
+// loopback; on the joysticks' pin instead while NR 0x0B gives it the channel: the NCJOY adapter's, nx_ncjoy.c): an RX request when near full (384) or,
 // unless NR 0xC6 bit 1 (5) masks it, for each byte. Frame bit 7 holds the channel (reset once). Not here: break, flow
 // control, parity and framing errors (jnext's production engine has none either)
 
@@ -1985,15 +1985,8 @@ static void UartReq (int dev, bool en, int32_t t)	// a UART's request at edge t:
 	else nx.im2_uart_status |= (uint8_t) (1 << (dev - NX_IM2_U0RX));
 }
 
-static void UartStart (int ch, int32_t t)		// the next byte sent from edge t
+static void UartRx (int ch, uint8_t v, int32_t t)	// a byte into a channel's RX FIFO at edge t
 {
-	const uint8_t v = nx.uart[ch].tx[nx.uart[ch].tx_head];
-	nx.uart[ch].tx_head = (uint8_t) ((nx.uart[ch].tx_head + 1) & 63);
-	nx.uart[ch].tx_n--;
-	nx.uart[ch].busy = true;
-	nx.uart[ch].end = t + UartByteMc (ch);
-	nx.uart[ch].start = UART_NONE;
-	if ((nx.nr[0x0B] & 0xA0) == 0xA0 && (nx.nr[0x0B] & 1) == ch) return;	// to the joystick's pin: nothing there
 	if (nx.uart[ch].rx_n >= 512)
 	{
 		nx.uart[ch].ovf = true;
@@ -2003,6 +1996,38 @@ static void UartStart (int ch, int32_t t)		// the next byte sent from edge t
 	nx.uart[ch].rx_n++;
 	const uint8_t c6 = (uint8_t) (nx.nr[0xC6] >> (ch ? 4 : 0));
 	if (nx.uart[ch].rx_n >= 384 || !(c6 & 2)) UartReq (ch ? NX_IM2_U1RX : NX_IM2_U0RX, (c6 & 3) != 0, t);
+}
+
+static bool UartIsNc (int ch)				// the channel as the NCJOY adapter talks: 115,200 baud within 5 %, 8 bits,
+{							// no parity; else its bytes would be noise, dropped here
+	const unsigned p = ((unsigned) nx.uart[ch].msb << 14) | nx.uart[ch].lsb;
+	return p >= 231 && p <= 255 && (nx.uart[ch].frame & 0x9C) == 0x18;
+}
+
+void nx_uart_joy_rx (uint8_t v, int32_t t)		// to the channel NR 0x0B gives the joysticks' pins, if it listens to
+{							// the right socket (bit 4; zxnext.vhd:3538)
+	const int ch = nx.nr[0x0B] & 1;
+	if ((nx.nr[0x0B] & 0xB0) == 0xB0 && UartIsNc (ch)) UartRx (ch, v, t);
+}
+
+static void UartStart (int ch, int32_t t)		// the next byte sent from edge t
+{
+	const uint8_t v = nx.uart[ch].tx[nx.uart[ch].tx_head];
+	nx.uart[ch].tx_head = (uint8_t) ((nx.uart[ch].tx_head + 1) & 63);
+	nx.uart[ch].tx_n--;
+	nx.uart[ch].busy = true;
+	nx.uart[ch].end = t + UartByteMc (ch);
+	nx.uart[ch].start = UART_NONE;
+	if ((nx.nr[0x0B] & 0xA0) == 0xA0 && (nx.nr[0x0B] & 1) == ch)
+	{						// to the joysticks' pin, both sockets': the NCJOY adapter hears it
+		if (UartIsNc (ch))
+		{
+			nx_ncjoy_to (t);
+			nx_ncjoy_byte (v, nx.uart[ch].end);
+		}
+		return;
+	}
+	UartRx (ch, v, t);
 }
 
 static void UartTo (uint32_t mc)			// both channels' events up to master cycle mc
@@ -2026,12 +2051,13 @@ static void UartTo (uint32_t mc)			// both channels' events up to master cycle m
 			else break;
 		}
 	}
+	nx_ncjoy_to ((int32_t) mc);
 }
 
 static uint32_t UartNext (void)				// the next event that can raise a request; ~0 none
 {
 	if (!(nx.nr[0xC6] & 0x77)) return ~0u;
-	int32_t n = UART_NONE;
+	int32_t n = nx_ncjoy_next ();
 	for (int ch = 0; ch < 2; ch++)
 	{
 		if (nx.uart[ch].frame & 0x80) continue;
@@ -2052,6 +2078,7 @@ static void UartChReset (int ch)			// the FIFOs, the byte under way, the overflo
 static void UartReset (bool hard)			// a reset: the selection 0; a hard one also 115,200 baud 8N1
 {
 	nx.uart_sel = 0;
+	if (hard) nx_ncjoy_reset ();			// the adapter, powered by the socket
 	for (int ch = 0; ch < 2; ch++)
 	{
 		UartChReset (ch);
@@ -2793,6 +2820,7 @@ void nx_run_frame_to (uint32_t *fb, unsigned pitch, int width, int first, int ro
 		if (nx.uart[ch].busy) nx.uart[ch].end -= (int32_t) nx.mcpf;
 		if (nx.uart[ch].start != INT32_MAX) nx.uart[ch].start -= (int32_t) nx.mcpf;
 	}
+	nx_ncjoy_rebase ((int32_t) nx.mcpf);
 	nx.dma.gate = nx.dma.gate > nx.mcpf ? nx.dma.gate - nx.mcpf : 0;	// the DMA's wait across the frame's end
 	memcpy (nx.keys_seen, nx.keys, sizeof nx.keys_seen);	// what this frame ended with, read until the next one's
 	memcpy (nx.ext_keys_seen, nx.ext_keys, sizeof nx.ext_keys_seen);	// interrupt (KeysLive)

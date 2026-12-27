@@ -84,6 +84,7 @@ public:
 	int			nSel = 0, nTop = 0;
 	bool			bRead = false;
 	bool			bReadable = true;		// the last Read could list the folder
+	std::string		StateExt = ".st";		// its states' extension without the slot (METALDRIVE's ".ds")
 
 private:
 	std::vector<std::string> m_Exts;

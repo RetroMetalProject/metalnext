@@ -834,6 +834,11 @@ void CRMInput::Update (void)
 		{
 			LoadPadMap (i);
 		}
+		if (m_Pads[i].pDevice != 0 && m_Pads[i].nRumbleUntil != 0 && nNow >= m_Pads[i].nRumbleUntil)
+		{
+			m_Pads[i].nRumbleUntil = 0;
+			((CUSBGamePadDevice *) m_Pads[i].pDevice)->SetRumbleMode (GamePadRumbleModeOff);
+		}
 	}
 	u8 Now[RMKeyLimit / 8 + 1];
 	Pressed (Now, m_KeyboardDown);
@@ -1058,6 +1063,27 @@ boolean CRMInput::IsDown (unsigned nKey) const
 	return nKey < RMKeyLimit && GetBit (m_KeyboardDown, nKey);
 }
 
+boolean CRMInput::Rumble (unsigned nPlayer, unsigned nMs)
+{
+	const int nSlot = nPlayer < RMINPUT_PLAYERS ? m_nPlayerSlot[nPlayer] : -1;
+	if (nSlot < 0 || m_Pads[nSlot].pDevice == 0)
+	{
+		return FALSE;
+	}
+	TPad &P = m_Pads[nSlot];
+	CUSBGamePadDevice *pPad = (CUSBGamePadDevice *) P.pDevice;
+	if (!(pPad->GetProperties () & GamePadPropertyHasRumble) || (P.Info.nVendor == 0x054C && P.Info.nProduct == 0x0268))
+	{
+		return FALSE;
+	}
+	if (P.nRumbleUntil == 0 && !pPad->SetRumbleMode (GamePadRumbleModeHigh))
+	{
+		return FALSE;
+	}
+	P.nRumbleUntil = CTimer::GetClockTicks64 () + nMs * 1000ULL;
+	return TRUE;
+}
+
 boolean CRMInput::GetPad (unsigned nPlayer, unsigned *pButtons, int *pStickX, int *pStickY) const
 {
 	const int nSlot = nPlayer < RMINPUT_PLAYERS ? m_nPlayerSlot[nPlayer] : -1;
@@ -1272,6 +1298,7 @@ void CRMInput::Register (CRMLink *pLink)
 	pLink->Register ("input", CmdInput, this, "keyboards and pads found, the players, their buttons");
 	pLink->Register ("padmap", CmdPadMap, this, "padmap <player>: the pad's map: known, custom, each control's source");
 	pLink->Register ("padraw", CmdPadRaw, this, "padraw <player>: what the pad sends as it is: buttons, hats, axes");
+	pLink->Register ("rumble", CmdRumble, this, "rumble <player> [ms]: the pad's strong motor (70 ms, up to 2000)");
 	pLink->Register ("padunknown", CmdPadUnknown, this, "padunknown <player> [0|1]: take the pad as one Circle doesn't "
 			 "know (1), or as it is (0), until it goes: the default map's path with any pad");
 }
@@ -1636,6 +1663,23 @@ boolean CRMInput::CmdPadMap (int argc, char **argv, CString *pReply, void *pPara
 		pReply->Append (Item);
 	}
 	return TRUE;
+}
+
+boolean CRMInput::CmdRumble (int argc, char **argv, CString *pReply, void *pParam)
+{
+	CRMInput *pThis = (CRMInput *) pParam;
+	const int nPlayer = PlayerArg (argc, argv);
+	const int nMs = argc > 2 ? atoi (argv[2]) : 70;
+	if (nPlayer < 0 || nMs < 1 || nMs > 2000)
+	{
+		*pReply = "usage: rumble <player 1-4> [ms]";
+		return FALSE;
+	}
+	const u64 nStart = CTimer::GetClockTicks64 ();
+	const boolean bOK = pThis->Rumble ((unsigned) nPlayer, (unsigned) nMs);
+	pReply->Format ("%s, the call %u us", bOK ? "rumbling" : "no pad, or it doesn't rumble",
+			(unsigned) (CTimer::GetClockTicks64 () - nStart));
+	return bOK;
 }
 
 boolean CRMInput::CmdPadRaw (int argc, char **argv, CString *pReply, void *pParam)

@@ -206,9 +206,13 @@ typedef struct {
     // RaspMetal (METALZX and METALCPC): F1 to F11 are the machine's (ESPectrum's and CPCESP's own keys): the
     // platform's F6 VIDEO CROP, F7 VIDEO SCALING and F11 OSD shortcuts are off in a game (the menu's rows stay)
     bool fkeys_own;
+    // RaspMetal (METALCOUPE): with fkeys_own, F11 still the platform's OSD (the SAM has F0 to F9 only)
+    bool f11_osd;
+    // RaspMetal (METALDRIVE): why the last load failed, for the picker's message, or NULL ("Not a game for this machine")
+    const char *(*load_error)(void);
 } emu_machine_t;
 
-enum { EMU_CAP_STATES = 1, EMU_CAP_RESET_KINDS = 2, EMU_CAP_NMI = 4 };
+enum { EMU_CAP_STATES = 1, EMU_CAP_RESET_KINDS = 2, EMU_CAP_NMI = 4, EMU_CAP_DRIVE = 8 };
 enum { EMU_BUTTON_NMI, EMU_BUTTON_DRIVE, EMU_BUTTON_SOFT_RESET, EMU_BUTTON_HARD_RESET };
 
 #define EMU_RGB_W      352              // RaspMetal: the widest 32-bit game (rgb32): METALZX's PAL picture, 352
@@ -254,6 +258,16 @@ int emu_display_hz(void);
 // machine runs in one refresh at its own rate on a 50 Hz display): the machine may leave its picture undrawn (all else
 // as usual: the frame's sound and state)
 bool emu_frame_shown(void);
+
+// RaspMetal: a player's pad (0 the first) with its analog controls, through its map (REMAP): the sticks
+// -128 to 127 (right and down positive), the triggers 0 to 255, the buttons by their place (A south, B east, X west,
+// Y north); false: no pad
+enum { EMU_ANALOG_A = 1, EMU_ANALOG_B = 2, EMU_ANALOG_X = 4, EMU_ANALOG_Y = 8, EMU_ANALOG_LB = 0x10, EMU_ANALOG_RB = 0x20,
+       EMU_ANALOG_SELECT = 0x40, EMU_ANALOG_START = 0x80, EMU_ANALOG_L3 = 0x100, EMU_ANALOG_R3 = 0x200, EMU_ANALOG_UP = 0x400,
+       EMU_ANALOG_DOWN = 0x800, EMU_ANALOG_LEFT = 0x1000, EMU_ANALOG_RIGHT = 0x2000 };
+typedef struct { int8_t lx, ly, rx, ry; uint8_t lt, rt; uint32_t buttons; } emu_analog_t;
+bool emu_pad_analog(int player, emu_analog_t *pad);
+bool emu_pad_rumble(int player, unsigned ms);   // false: no pad, or one that doesn't rumble (rminput's Rumble)
 
 /* ---------------------------------------------------------------- the Pi's entry point */
 

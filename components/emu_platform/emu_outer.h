@@ -52,6 +52,11 @@ typedef struct emu_outer
 							   card first (METALDORE's ROMs), as a notice shown in place of the
 							   lists, no game started; NULL (or none): nothing missing. Asked as the
 							   outer screen opens, when the card changes and at ENTER */
+	/* RaspMetal (METALDRIVE): for a machine sharing its card folder with another app: its save states'
+	   extension without the slot (three characters; NULL: ".st"), and what the names of its settings.txt, games.txt and
+	   screens.txt start with (NULL: nothing) */
+	const char		*state_ext;
+	const char		*file_prefix;
 } emu_outer_t;
 
 #ifdef __cplusplus

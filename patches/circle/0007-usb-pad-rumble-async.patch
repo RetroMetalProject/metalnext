@@ -1,0 +1,55 @@
+diff -u -r a/lib/usb/usbgamepad8bitdo.cpp b/lib/usb/usbgamepad8bitdo.cpp
+--- a/lib/usb/usbgamepad8bitdo.cpp	2026-12-27 11:00:38.725886453 +0100
++++ b/lib/usb/usbgamepad8bitdo.cpp	2026-12-27 11:00:38.756293604 +0100
+@@ -206,6 +206,6 @@
+ 		return FALSE;
+ 	}
+ 
+-	return SendToEndpointOut (Command, sizeof Command);
++	return SendToEndpointOutAsync (Command, sizeof Command);
+ }
+ 
+diff -u -r a/lib/usb/usbgamepadps4.cpp b/lib/usb/usbgamepadps4.cpp
+--- a/lib/usb/usbgamepadps4.cpp	2026-12-27 11:00:38.727530029 +0100
++++ b/lib/usb/usbgamepadps4.cpp	2026-12-27 11:00:38.756388192 +0100
+@@ -469,7 +469,7 @@
+ 	outBuffer[8]  = ps4Output.blue;		   // RGB Color (Blue)
+ 	outBuffer[9]  = ps4Output.flashOn;	   // Time to flash bright (255 = 2.5 seconds)
+ 	outBuffer[10] = ps4Output.flashOff;	   // Time to flash dark (255 = 2.5 seconds)
+-	if (!SendToEndpointOut(outBuffer, OUTPUT_REPORT_SIZE)) {
++	if (!SendToEndpointOutAsync(outBuffer, OUTPUT_REPORT_SIZE)) {
+ 		CLogger::Get ()->Write (FromUSBPadPS4, LogError, "Cannot configure LEDs & Rumble");
+ 		return FALSE;
+ 	}
+diff -u -r a/lib/usb/usbgamepadswitchpro.cpp b/lib/usb/usbgamepadswitchpro.cpp
+--- a/lib/usb/usbgamepadswitchpro.cpp	2026-12-27 11:00:38.729156182 +0100
++++ b/lib/usb/usbgamepadswitchpro.cpp	2026-12-27 11:00:38.756490705 +0100
+@@ -302,7 +302,7 @@
+         }
+         rumble_command[1] = rumbleCounter++ & 0x0f;
+ 
+-        if (!SendToEndpointOut(rumble_command, 10)) {
++        if (!SendToEndpointOutAsync(rumble_command, 10)) {
+ 		CLogger::Get ()->Write (FromUSBPadSwitchPro, LogError, "rumble_command failed!");
+                 return FALSE;
+ 	}
+diff -u -r a/lib/usb/usbgamepadxbox360.cpp b/lib/usb/usbgamepadxbox360.cpp
+--- a/lib/usb/usbgamepadxbox360.cpp	2026-12-27 11:00:38.722518750 +0100
++++ b/lib/usb/usbgamepadxbox360.cpp	2026-12-27 11:00:38.756106934 +0100
+@@ -231,5 +231,5 @@
+ 		return FALSE;
+ 	}
+ 
+-	return SendToEndpointOut (Command, 8);
++	return SendToEndpointOutAsync (Command, 8);
+ }
+diff -u -r a/lib/usb/usbgamepadxboxone.cpp b/lib/usb/usbgamepadxboxone.cpp
+--- a/lib/usb/usbgamepadxboxone.cpp	2026-12-27 11:00:38.731128115 +0100
++++ b/lib/usb/usbgamepadxboxone.cpp	2026-12-27 11:00:38.756218724 +0100
+@@ -259,5 +259,5 @@
+ 	}
+ 
+ 	Command[2] = seqNum++;
+-	return SendToEndpointOut (Command, 13);
++	return SendToEndpointOutAsync (Command, 13);
+ }

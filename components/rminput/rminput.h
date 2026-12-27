@@ -36,7 +36,7 @@
 // d-pad); a map the user made (REMAP, rminputui) is the card's PADS/vvvv-pppp.txt, read when the pad is found.
 //
 // Link commands (Register): key <name>..., hold <name> <ms>, pad <player> <button> <ms>, type <text>,
-// input, padmap <player>, padraw <player>, padunknown <player> [0|1]. A `key` only queues a key for GetKey, never held: an app that reads IsDown (emu_platform's
+// input, padmap <player>, padraw <player>, padunknown <player> [0|1], rumble <player> [ms]. A `key` only queues a key for GetKey, never held: an app that reads IsDown (emu_platform's
 // games) never sees it; `hold` holds it.
 #ifndef RM_RMINPUT_H
 #define RM_RMINPUT_H
@@ -129,6 +129,10 @@ public:
 	// ForgetPadMap removes the card's file and puts back the pad's built-in map, the identity or the default. FALSE if the
 	// player has no pad (SavePadMap: or the file wasn't written)
 	boolean GetPadRaw (unsigned nPlayer, TRMPadRaw *pRaw) const;
+	// A rumble: the pad's strong motor for nMs, stopped by Update; again while it runs makes it last longer.
+	// FALSE: no pad, or one that doesn't rumble. An app that calls it lists patches/circle/0007's objects, or each call
+	// waits for the USB transfer. Not the PS3's pads (a control transfer, always waited for)
+	boolean Rumble (unsigned nPlayer, unsigned nMs);
 	boolean GetPadMap (unsigned nPlayer, TRMPadMap *pMap, boolean *pKnown, boolean *pCustom) const;
 	boolean SavePadMap (unsigned nPlayer, const TRMPadMap &rMap);
 	boolean ForgetPadMap (unsigned nPlayer);
@@ -230,6 +234,7 @@ private:
 		boolean		bLoad;		// the card's file not read yet (the card not mounted when it was found)
 		u64		nLoadAt;	// the next try
 		TRMPadRaw	Raw;
+		u64		nRumbleUntil;	// 0: its motors off
 	};
 	struct TPadHold				// a pad's buttons held from the link
 	{
@@ -267,6 +272,7 @@ private:
 	static boolean CmdInput (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdPadMap (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdPadRaw (int argc, char **argv, CString *pReply, void *pParam);
+	static boolean CmdRumble (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdPadUnknown (int argc, char **argv, CString *pReply, void *pParam);
 
 private:

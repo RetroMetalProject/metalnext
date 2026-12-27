@@ -1,4 +1,4 @@
-MetalNext 0.5.10.1 beta, build cbab8f66: our changes to code that is other people's (GPLv3 section 5(a))
+MetalNext 0.5.12 beta, build 9b9431d9: our changes to code that is other people's (GPLv3 section 5(a))
 
 components/metalnext/z80cpp/
   José Luis Sánchez's z80cpp, copied on 2026-11-27 and changed since, each change marked RASPMETAL: the ZX Spectrum
@@ -39,3 +39,5 @@ patches/circle/
   0005, 2026-12-20: lib/net/dnsclient.cpp, the DNS client looks for its answer every 10 ms, rather than after a flat
         second.
   0006, 2026-12-20: lib/net/tcpconnection.cpp, TCP's receive window 44 segments (64,240 bytes) instead of 10.
+  0007, 2026-12-27: lib/usb/usbgamepadxbox360.cpp, usbgamepadxboxone.cpp, usbgamepad8bitdo.cpp, usbgamepadps4.cpp and
+        usbgamepadswitchpro.cpp, a pad's rumble (the PS4's LEDs too) sent without waiting for the USB transfer.

@@ -1,6 +1,6 @@
 # Licences
 
-MetalNext 0.5.10.1 beta, build cbab8f66. Everything here not listed below is MetalNext's own: **GPL-3.0-or-later**, Copyright (c) 2026
+MetalNext 0.5.12 beta, build 9b9431d9. Everything here not listed below is MetalNext's own: **GPL-3.0-or-later**, Copyright (c) 2026
 David Crespo Tascón (`COPYING`).
 
 **The kernel as a whole is GPL-3.0-only:** z80cpp names version 3 of the GPL without "or later".

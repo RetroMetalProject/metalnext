@@ -5,15 +5,15 @@
 # version: the catalog's; build: its ID, as ABOUT shows it; tag: the release's, which the workflow checks
 # channel: the catalog's (the third number even, stable; odd, test)
 id metalnext
-version 0.5.10.1-beta
-build cbab8f66
-tag v0.5.10.1-beta
+version 0.5.12-beta
+build 9b9431d9
+tag v0.5.12-beta
 channel stable
 licence GPL-3.0-only
 source https://github.com/RetroMetalProject/metalnext
 firmware 0641c5bf25d185d5bf25d8dcafd1da6dc8fdbf68
 
-zip metalnext-0.5.10.1-beta.zip pi3,pi4,pi5
+zip metalnext-0.5.12-beta.zip pi3,pi4,pi5
 keep cmdline.txt
 keep video.txt
 file APPS/metalnext/COPYING card/COPYING 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
@@ -30,8 +30,8 @@ file APPS/metalnext/bcm2712-rpi-cm5l-cm5io.dtb firmware/bcm2712-rpi-cm5l-cm5io.d
 file APPS/metalnext/bcm2712d0-rpi-5-b.dtb firmware/bcm2712d0-rpi-5-b.dtb 9003c3b6243a0fa0b19b30ac6cae7e9f5fe8dc93d9342064a2623f4916040abd
 file APPS/metalnext/cmdline.txt card/cmdline.txt 9325ed93b664fdc00d7f9a6b50991ac281e311b93b7db74528e4b2b16eb0042c
 file APPS/metalnext/info.txt card/info.txt e1b0c4ab16dd0639d2b8fb8a07f6c50ed01c0d373d080a49a46b579347f27dfc
-file APPS/metalnext/kernel8-rpi4.img out/kernel8-rpi4.img d57a94d55d2fb963ffea630f53f7a5ffb1cf312af22b3229a5638f09cd9dc6b0
-file APPS/metalnext/kernel8.img out/kernel8.img d95e09015c863c087e6dd4819aac3a97357b378a414b7448d0fe81719f5d1507
-file APPS/metalnext/kernel_2712.img out/kernel_2712.img 8da2ee7208372faca53dbbf5364474dda605c67a3b8af15a0b73df784fb1aeb7
+file APPS/metalnext/kernel8-rpi4.img out/kernel8-rpi4.img aa958eea947f4b4ae2380b382aa403f8efe0a62010feda2e6a26ce7d4e6b49fa
+file APPS/metalnext/kernel8.img out/kernel8.img dfb4525f9847fad51086cbad857d941294999e5f5e94564ebe319580aa95d02b
+file APPS/metalnext/kernel_2712.img out/kernel_2712.img 691b0729aa881afdf108120ae338e525fbd7b7a1921e5bff7b43fb8b59a0b9c3
 file APPS/metalnext/overlays/bcm2712d0.dtbo firmware/overlays/bcm2712d0.dtbo b73210c9256ff4b4963365f9acc49c0f7449f17eeddf21355e23dd011da899ec
 file APPS/metalnext/video.txt card/video.txt 2720ec36e268ba6772d7c940ea4a660b60ba7c6f6cc80abd3c7c5f2ba8dd6b75

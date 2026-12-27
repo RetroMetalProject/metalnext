@@ -256,6 +256,23 @@ static void ParseLine (const char *line, const char *key, uint16_t regs[12], uin
 			}
 		}
 	}
+	else if (strcmp (key, "ncjoy") == 0)			// the NCJOY adapter's session, its packet in hex
+	{
+		int t[4];
+		char h[25];
+		if (sscanf (v, "%u %u %u %u %d %d %d %d %24s", &a[0], &a[1], &a[2], &a[3], &t[0], &t[1], &t[2], &t[3], h) == 9
+		    && strlen (h) == 24)
+		{
+			nx.nc.on = a[0] != 0; nx.nc.match = (uint8_t) (a[1] & 15);
+			nx.nc.pos = (uint8_t) (a[2] < 12 ? a[2] : 12); nx.nc.seq = (uint8_t) a[3];
+			nx.nc.next = t[0]; nx.nc.due = t[1]; nx.nc.renewed = t[2]; nx.nc.last = t[3];
+			for (int k = 0; k < 12; k++)
+			{
+				unsigned b;
+				if (sscanf (h + 2 * k, "%2x", &b) == 1) nx.nc.pkt[k] = (uint8_t) b;
+			}
+		}
+	}
 	else if (strcmp (key, "joykm") == 0)			// the joysticks' keymap: 64 cells in hex, its select, address
 	{
 		char h[129];
@@ -370,6 +387,7 @@ static void ParseLine (const char *line, const char *key, uint16_t regs[12], uin
 static void ParseText (char *text)
 {
 	s_Wz = 0; s_Q = false; s_Im2 = false; s_Ctc = false; s_DmaRd = false; s_DmaT = false; s_DmaD = false; s_Dac = false; s_Im2T = false; s_JoyKm = false; s_Nmi = false; s_Uart = false;
+	nx_ncjoy_reset ();					// a state without its line: no session
 	uint16_t regs[12] = {0};
 	uint8_t irq[6] = {0};
 	memset (nx.keys, 0xFF, sizeof nx.keys);
@@ -614,6 +632,10 @@ static void StateText (const char *made)
 		for (unsigned k = 0; k < nx.uart[ch].rx_n; k++) Put ("%02x", nx.uart[ch].rx[(nx.uart[ch].rx_head + k) & 511]);
 		Put ("\n");
 	}
+	Put ("ncjoy %u %u %u %u %d %d %d %d ", nx.nc.on, nx.nc.match, nx.nc.pos, nx.nc.seq, nx.nc.next, nx.nc.due, nx.nc.renewed,
+	     nx.nc.last);
+	for (int k = 0; k < 12; k++) Put ("%02x", nx.nc.pkt[k]);
+	Put ("\n");
 	Put ("dac %u %u %u %u\n", nx.dac[0], nx.dac[1], nx.dac[2], nx.dac[3]);
 	Put ("nmi %u %u %u %u %u %u %u %u %u %u %u\n", nx.nmi_state, nx.nmi_press, nx.nmi_mf, nx.nmi_dm, nx.nmi_pend_mf, nx.nmi_pend_dm,
 	     nx.mf_nmi_active, nx.mf_invisible, nx.mf_enable, nx.dm_button, nx.nmi_stackless);
