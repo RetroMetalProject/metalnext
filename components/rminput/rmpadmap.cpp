@@ -81,8 +81,13 @@ void RMPadMapDefault (TRMPadMap *pMap)
 
 bool RMPadMapBuiltIn (uint16_t nVendor, uint16_t nProduct, TRMPadMap *pMap)
 {
-	// The pads users sent, their files' text (none yet)
-	static const struct { uint16_t nVendor, nProduct; const char *pText; } Maps[] = {{0, 0, 0}};
+	// The pads users sent, their files' text
+	static const struct { uint16_t nVendor, nProduct; const char *pText; } Maps[] =
+	{
+		// ShanWan "Android Gamepad", a PS2 pad to USB adapter: Android's button numbers (3 and 6 unused)
+		{0x2563, 0x0526, "a button 1\nb button 2\nx button 4\ny button 5\nlb button 7\nrb button 8\nlt button 9\nrt button 10\n"
+				 "select button 11\nstart button 12\nhome button 13\nl3 button 14\nr3 button 15\n"},
+	};
 	for (const auto &P : Maps)
 	{
 		if (P.pText != 0 && P.nVendor == nVendor && P.nProduct == nProduct)

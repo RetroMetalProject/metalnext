@@ -52,6 +52,8 @@ TRMLook RMLookLayout (const TRMSurface &rFull, bool bComposite, bool b50, bool b
 // The decoration alone, at the right end of a band h rows high from y, ending at xRight, over nPaper; its width there
 void RMLookDecorate (const TRMSurface &rSurface, const rmlook_deco_t *pDeco, int xRight, int y, int h, uint32_t nPaper);
 int RMLookDecoWidth (const rmlook_deco_t *pDeco, int h);
+// A picture's premultiplied pixels over what is drawn there
+void RMLookPicture (const TRMSurface &rSurface, int x, int y, const rmlook_icon_t &rPicture);
 
 inline int RMLookC (const TRMLook &L, int nComposite, int nHDMI)	{ return L.bComposite ? nComposite : nHDMI; }
 // The big letters (a name, a notice's heading): the title font 2 times at 720p, 3 times at 1080p and on composite

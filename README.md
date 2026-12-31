@@ -8,7 +8,7 @@ whose [launcher](https://github.com/RetroMetalProject/launcher) installs and upd
 **The guide**, in English and Spanish: [retrometalproject.github.io/metalnext](https://retrometalproject.github.io/metalnext/)
 (from `docs/`).
 
-This is the source of MetalNext 0.5.12 beta (build `9b9431d9`, shown in its ABOUT).
+This is the source of MetalNext 0.5.12.1 beta (build `3c67d027`, shown in its ABOUT).
 
 MetalNext is free software under the GNU General Public License, version 3 (`COPYING`); its own files are version 3
 or (at your option) any later version, and the kernel as a whole is version 3 only, as z80cpp's licence says. The
@@ -41,7 +41,7 @@ for the Raspberry Pi 4 Model B and 400 and `kernel_2712.img` for the Raspberry P
 Pi 4's start code (Circle's `boot/armstub`). `release.py` packs them into `out/release/`, one zip for every model as
 the catalog offers it (MetalNext's folder on a RETROMETAL card, `APPS/metalnext/`), with `SHA256SUMS`.
 
-**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.5.12-beta`), in these steps and publishes the
+**Releases:** GitHub Actions builds each tag, `v<version>` (this one `v0.5.12.1-beta`), in these steps and publishes the
 zips. Built with the same toolchain and Pillow, in any folder without spaces in its path, the kernels are
 byte-identical to the release's.
 

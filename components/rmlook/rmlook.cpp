@@ -61,6 +61,41 @@ TRMLook RMLookLayout (const TRMSurface &rFull, bool bComposite, bool b50, bool b
 	return L;
 }
 
+void RMLookPicture (const TRMSurface &S, int x, int y, const rmlook_icon_t &P)
+{
+	for (int r = 0; r < P.height; r++)
+	{
+		if (y + r < 0 || y + r >= S.nHeight) continue;
+		uint32_t *d = S.pPixels + (size_t) (y + r) * S.nPitch;
+		const uint32_t *s = P.pixels + (size_t) r * P.width;
+		for (int c = 0; c < P.width; c++)
+		{
+			const uint32_t p = s[c], k = 255 - (p >> 24);
+			if (k == 255 || x + c < 0 || x + c >= S.nWidth) continue;
+			const uint32_t q = k != 0 ? d[x + c] : 0;
+			uint32_t o = 0xFF;
+			for (int n = 16; n >= 0; n -= 8)
+			{
+				o = o << 8 | std::min (((p >> n) & 0xFF) + (((q >> n) & 0xFF) * k + 127) / 255, 255U);
+			}
+			d[x + c] = o;
+		}
+	}
+}
+
+// The icon for a band h rows high: the highest that leaves a ninth above and below; 0: none
+static const rmlook_icon_t *Icon (const rmlook_deco_t *pDeco, int h)
+{
+	const int nMost = h - 2 * (h / 9 > 1 ? h / 9 : 1);
+	const rmlook_icon_t *pBest = 0;
+	for (int i = 0; pDeco->icon != 0 && i < pDeco->count; i++)
+	{
+		const rmlook_icon_t &I = pDeco->icon[i];
+		if (I.height <= nMost && (pBest == 0 || I.height > pBest->height)) pBest = &I;
+	}
+	return pBest;
+}
+
 void RMLookDecorate (const TRMSurface &S, const rmlook_deco_t *pDeco, int xRight, int y, int h, uint32_t nPaper)
 {
 	if (pDeco == 0 || pDeco->count <= 0)
@@ -91,6 +126,13 @@ void RMLookDecorate (const TRMSurface &S, const rmlook_deco_t *pDeco, int xRight
 		for (int k = 0; k < n; k++) RMFill (S, xRight - (n - k) * w, y, w, h, pDeco->colour[k]);
 		} break;
 
+	case RMLOOK_DECO_ICON:
+		if (const rmlook_icon_t *pIcon = Icon (pDeco, h))
+		{
+			RMLookPicture (S, xRight - pIcon->width, y + (h - pIcon->height) / 2, *pIcon);
+		}
+		break;
+
 	default:
 		break;
 	}
@@ -109,6 +151,7 @@ int RMLookDecoWidth (const rmlook_deco_t *pDeco, int h)
 	case RMLOOK_DECO_CHIPS:		{ const int s = h / 2 > 4 ? h / 2 : 4, gap = s / 4 > 1 ? s / 4 : 1;
 					  return s / 2 + n * s + (n - 1) * gap; }
 	case RMLOOK_DECO_VERTICAL:	return n * (h * 2 / 5 > 4 ? h * 2 / 5 : 4);
+	case RMLOOK_DECO_ICON:		{ const rmlook_icon_t *pIcon = Icon (pDeco, h); return pIcon != 0 ? pIcon->width : 0; }
 	default:			return 0;
 	}
 }
@@ -221,7 +264,8 @@ void RMLookBox (const TRMLook &L, int x, int y, int w, int h, int th, const char
 	{
 		RMText (S, tx + tw + T.nWidth * 2, ty, pSecond, T, nSecondInk, RMLookHead, w - (tx - x) - tw - T.nWidth * 2 - th * 2);
 	}
-	Decoration (L, x + w, y, th);
+	// stripes end at the box's edge; an icon a little before it
+	Decoration (L, x + w - (L.pDeco != 0 && L.pDeco->style == RMLOOK_DECO_ICON ? C (L, 3, 10) : 0), y, th);
 	RMFill (S, x, y + th, w, C (L, 1, 2), RMLookCyan);
 }
 

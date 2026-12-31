@@ -70,6 +70,8 @@ struct TFilesApp
 	const rmlook_deco_t	*pDeco;		// its decoration, or 0
 	const char *const	*pPlay;		// the kinds PLAY ON THE PI starts (".nex"), NULL-terminated, or 0: none
 	const char		*pVersion;	// "0.5.3 test 6", or 0
+	const unsigned char	*pIcon;		// RMLOOK_DECO_ICON's for the page: a PNG, 92 x 88 (shown at half), or 0
+	unsigned		nIcon;		// its bytes
 };
 
 // The listener: a task that takes each browser's connection and gives it a task of its own

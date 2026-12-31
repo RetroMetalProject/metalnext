@@ -47,7 +47,7 @@ CRMLink::CRMLink (CNetSubSystem *pNet, const char *pApp, const char *pVersion)
 	Register ("ping", CmdPing, this, "pong");
 	Register ("id", CmdId, this, "app, version, board, revision, serial, MAC; changes nothing");
 	Register ("info", CmdInfo, this, "uptime, heap, clock, temperature, address, dropped events");
-	Register ("reboot", CmdReboot, this, "reboot; with the bootloader on the card, back to it");
+	Register ("reboot", CmdReboot, this, "reboot [tryboot]; with the bootloader on the card, back to it; tryboot: the next boot from tryboot.txt (Pi 4, 5)");
 	Register ("cmdline", CmdCmdline, this, "the kernel command line the firmware passed");
 	Register ("gpio", CmdGpio, this, "gpio [n]: input levels, read only (nothing is configured)");
 	Register ("cpu", CmdCpu, this, "cpu [max|low]: the ARM clock, its limits, the temperature (CCPUThrottle)");
@@ -564,6 +564,21 @@ boolean CRMLink::CmdReboot (int argc, char **argv, CString *pReply, void *pParam
 	CRMLink *pThis = (CRMLink *) pParam;
 	pThis->m_bRebootAfterReply = TRUE;	// after the ack has gone out (Serve, Run)
 	*pReply = "rebooting";
+	// `reboot tryboot` (the Pi 4 and 5's boot ROM): the next boot alone reads the card's tryboot.txt in place of config.txt,
+	// then a power cycle is back to config.txt: a kernel that has no way back to the launcher, tried once. The firmware's
+	// reboot flags (Linux's RPI_FIRMWARE_SET_REBOOT_FLAGS, bit 0)
+	if (argc >= 2 && strcmp (argv[1], "tryboot") == 0)
+	{
+		struct TRebootFlags
+		{
+			TPropertyTag	Tag;
+			u32		nFlags;
+		}
+		Flags;
+		Flags.nFlags = 1;
+		CBcmPropertyTags Tags;
+		*pReply = Tags.GetTag (0x00038064, &Flags, sizeof Flags, 4) ? "rebooting tryboot=set" : "rebooting tryboot=refused";
+	}
 
 	return TRUE;
 }

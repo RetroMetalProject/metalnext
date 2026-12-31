@@ -77,8 +77,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            echo "MetalNext 0.5.12 beta (build 9b9431d9), built by GitHub Actions from this tag with ./build.sh and release.py."
+            echo "MetalNext 0.5.12.1 beta (build 3c67d027), built by GitHub Actions from this tag with ./build.sh and release.py."
             echo
             echo "One zip for the Raspberry Pi 3, 4 and 5, as the catalog offers it. SHA256SUMS lists its SHA-256."
           } > ../notes.md
-          gh release create "$GITHUB_REF_NAME" out/release/* --title "MetalNext 0.5.12 beta (build 9b9431d9)" --notes-file ../notes.md
+          gh release create "$GITHUB_REF_NAME" out/release/* --title "MetalNext 0.5.12.1 beta (build 3c67d027)" --notes-file ../notes.md

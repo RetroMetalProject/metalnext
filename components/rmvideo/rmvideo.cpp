@@ -38,6 +38,21 @@ static const char BootTmp[] = "SD:/video.tmp";
 #endif
 #define VEC_LAST		0x220		// the highest register offset we touch
 
+// the pixel valve that feeds the encoder (Linux's vc4_crtc.c, vc4_regs.h, v6.14): number 2 at 0x7E807000 on the
+// Pi 3, number 3 at 0x7EC12000 on the Pi 4 (the firmware's device trees). The blank samples and lines round the picture
+#if RASPPI <= 3
+#define PV_BASE			(ARM_IO_BASE + 0x807000)
+#elif RASPPI == 4
+#define PV_BASE			(ARM_IO_BASE + 0xC12000)
+#endif
+#define PV_HORZA		0x0C		// 31:16 the blank samples left of the picture, 15:0 the sync
+#define PV_HORZB		0x10		// 31:16 the blank samples right of it, 15:0 the picture's
+#define PV_VERTA		0x14		// the same in lines: above, the sync
+#define PV_VERTB		0x18		// below, the picture's
+#define PV_VERTA_EVEN		0x1C		// interlaced: the other field's
+#define PV_VERTB_EVEN		0x20
+#define PV_LAST			0x34
+
 #if RASPPI >= 5
 static unsigned MeasureHVSPeriod (unsigned nChannel);	// the Pi 5's real rate (the HVS, below)
 static unsigned s_nDDCPort = 0;				// the HDMI port whose DDC gives the EDID: the firmware's display's
@@ -899,6 +914,14 @@ static void AreaCoefficients (unsigned nSrc, unsigned nDst, int *pC)
 		const int c = (nNum * 256 / 16 + (int) nSrc / 2) / (int) nSrc;
 		pC[i] = c < 0 ? 0 : c > 255 ? 255 : c;
 	}
+	// a coefficient holds 255 at most, so a pixel lying within one source pixel sums to 255 of 256, and the phases
+	// that mix two summed to 256: a flat colour rippled by a level. Every phase (i and 23 - i, the two inner taps; the outer
+	// ones are 0 going up) sums to 255
+	for (unsigned i = 8; i < 12; i++)
+	{
+		const int nOver = pC[i] + pC[23 - i] - 255;
+		if (nOver > 0) pC[23 - i] -= nOver;
+	}
 }
 
 static u32 PPFWord (unsigned nSrc, unsigned nDst, boolean bNearest)	// vc4_write_ppf for channel 0, the source at 0
@@ -952,9 +975,11 @@ static const u32 s_NearestKernel[11] =		// Linux's nearest_neighbour_kernel, VC4
 static struct
 {
 	boolean bOn, bSeen;
-	boolean bArea;			// AREA's two kernels (across at 4060, down at 4072), else the nearest one at 4072
+	boolean bArea;			// AREA's two kernels (across at 4060, down at 4072), else one for both at 4072
+	CRMVideo::TPlaneKernel Kernel;
 	u32 KernelH[11], KernelV[11];	// as written into the list memory
 	u32 nSrc, nXY, nSize, nH, nV;
+	u32 nPlaneSrc, nSrcWas, nHWas, nVWas;	// the firmware's own source size; the words before the last ResizeHVSScale
 	u32 nPtr0;			// page 0's bus address (the plane's word 5, PTR0)
 	unsigned nPageBytes, nPage;
 	unsigned Lists[4], nLists;
@@ -985,13 +1010,11 @@ static u32 HSScale (unsigned nSrc, unsigned nDst)	// the scale word: src / dst r
 	return 0x40000000U | ((nScale & 0x1FFFF) << 8) | (u32) (-32 & 0x7F);
 }
 
-void CRMVideo::SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
-			     unsigned nDstHeight, const void *pPage0, unsigned nPageBytes, boolean bArea)
+static void HSWords (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth, unsigned nDstHeight,
+		     CRMVideo::TPlaneKernel Kernel)	// the plane's words and its kernels, not written yet
 {
-	s_HS.bOn = FALSE;
-	s_HS.nPtr0 = BUS_ADDRESS ((u32) (uintptr) pPage0);	// as the firmware writes it (its uncached alias)
-	s_HS.nPageBytes = nPageBytes;
-	s_HS.nPage = 0;
+	const boolean bArea = Kernel == CRMVideo::PlaneArea;
+	s_HS.Kernel = Kernel;
 	s_HS.nSrc = (nSrcHeight << 16) | nSrcWidth;
 #if RASPPI == 3
 	s_HS.nXY = 0xFF000000U | (nY << 12) | nX;	// opaque, as the firmware writes it
@@ -1017,16 +1040,55 @@ void CRMVideo::SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX
 		s_HS.nV &= ~0x40000000U;
 #endif
 	}
+	else if (Kernel == CRMVideo::PlaneChosen)	// HW 2X in its place: the firmware's scaling_kernel=0, with AGC as it has it
+	{
+		static const int Mitchell[16] = {0, -2, -6, -8, -10, -8, -3, 2, 18, 50, 82, 119, 155, 187, 213, 227};
+		PackKernel (Mitchell, s_HS.KernelV);
+		s_HS.nH = PPFWord (nSrcWidth, nDstWidth, FALSE);
+		s_HS.nV = PPFWord (nSrcHeight, nDstHeight, FALSE);
+	}
 	else
 	{
 		memcpy (s_HS.KernelV, s_NearestKernel, sizeof s_HS.KernelV);
 		s_HS.nH = HSScale (nSrcWidth, nDstWidth);
 		s_HS.nV = HSScale (nSrcHeight, nDstHeight);
 	}
+}
+
+void CRMVideo::SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
+			     unsigned nDstHeight, const void *pPage0, unsigned nPageBytes, TPlaneKernel Kernel)
+{
+	s_HS.bOn = FALSE;
+	s_HS.nPtr0 = BUS_ADDRESS ((u32) (uintptr) pPage0);	// as the firmware writes it (its uncached alias)
+	s_HS.nPageBytes = nPageBytes;
+	s_HS.nPage = 0;
+	s_HS.nPlaneSrc = (nSrcHeight << 16) | nSrcWidth;
+	HSWords (nSrcWidth, nSrcHeight, nX, nY, nDstWidth, nDstHeight, Kernel);
+	s_HS.nSrcWas = s_HS.nSrc;
+	s_HS.nHWas = s_HS.nH;
+	s_HS.nVWas = s_HS.nV;
 	s_HS.nLists = 0;
 	s_HS.bSeen = FALSE;
 	HSKernels (TRUE);
 	s_HS.bOn = TRUE;
+}
+
+void CRMVideo::ResizeHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
+				unsigned nDstHeight)
+{
+	if (!s_HS.bOn)
+	{
+		return;
+	}
+	s_HS.nSrcWas = s_HS.nSrc;
+	s_HS.nHWas = s_HS.nH;
+	s_HS.nVWas = s_HS.nV;
+	HSWords (nSrcWidth, nSrcHeight, nX, nY, nDstWidth, nDstHeight, s_HS.Kernel);
+}
+
+static boolean HSSource (u32 nSize)		// our plane by its source size: the firmware's, ours, ours before a resize
+{
+	return nSize == s_HS.nPlaneSrc || nSize == s_HS.nSrc || nSize == s_HS.nSrcWas;
 }
 
 void CRMVideo::FlipHVSScale (unsigned nPage)
@@ -1076,9 +1138,9 @@ void CRMVideo::FixHVSScale (void)
 				break;
 			}
 			const u32 nKernel = HSWord (p + HS_KERNEL);
-			if (   nWords == HS_WORDS && (HSWord (p + HS_POS2) & 0x0FFF0FFF) == s_HS.nSrc
-			    && ((HSWord (p + HS_HPPF) & 0x40000000U) || HSWord (p + HS_HPPF) == s_HS.nH)	// the firmware's (AGC) or ours
-			    && ((HSWord (p + HS_VPPF) & 0x40000000U) || HSWord (p + HS_VPPF) == s_HS.nV)
+			if (   nWords == HS_WORDS && HSSource (HSWord (p + HS_POS2) & 0x0FFF0FFF)
+			    && ((HSWord (p + HS_HPPF) & 0x40000000U) || HSWord (p + HS_HPPF) == s_HS.nH || HSWord (p + HS_HPPF) == s_HS.nHWas)	// the firmware's (AGC) or ours
+			    && ((HSWord (p + HS_VPPF) & 0x40000000U) || HSWord (p + HS_VPPF) == s_HS.nV || HSWord (p + HS_VPPF) == s_HS.nVWas)
 			    && (   nKernel == HVS_FIRMWARE_KERNEL || nKernel == nOurs
 				|| nKernel == (0x80000000U | HVS_AREA_H_AT)))	// INTEGER's or AREA's before
 			{
@@ -1089,6 +1151,10 @@ void CRMVideo::FixHVSScale (void)
 				if (HSWord (p + HS_PTR0) != nPtr)	write32 (a + 4 * HS_PTR0, nPtr);
 				if (HSWord (p + 1) != s_HS.nXY)		write32 (a + 4 * 1, s_HS.nXY);
 				if (HSWord (p + HS_POS1) != s_HS.nSize)	write32 (a + 4 * HS_POS1, s_HS.nSize);
+				if ((HSWord (p + HS_POS2) & 0x0FFF0FFF) != s_HS.nSrc)	// a resized picture
+				{
+					write32 (a + 4 * HS_POS2, (HSWord (p + HS_POS2) & ~0x0FFF0FFFU) | s_HS.nSrc);
+				}
 				if (HSWord (p + HS_HPPF) != s_HS.nH)	write32 (a + 4 * HS_HPPF, s_HS.nH);
 				if (HSWord (p + HS_VPPF) != s_HS.nV)	write32 (a + 4 * HS_VPPF, s_HS.nV);
 				if (nKernel != nOursH)			write32 (a + 4 * HS_KERNEL, nOursH);	// across
@@ -1710,6 +1776,14 @@ static u32 PPFWordExact (unsigned nSrc, unsigned nDst)
 	return 0x80000000U | 0x40000000U | ((nScale & 0x1FFFF) << 8) | (u32) (-32 & 0x7F);
 }
 
+// The planes' byte order: 2, blue first in memory (0xAARRGGBB words), ours; 3, red first (a GPU's R8G8B8A8 image)
+static u32 s_nPlaneOrder = 2;
+
+void CRMVideo::SetPlaneRedFirst (boolean bRedFirst)
+{
+	s_nPlaneOrder = bRedFirst ? 3 : 2;
+}
+
 boolean CRMVideo::SetPlane32 (unsigned nSlot, const u32 *pFrame, unsigned nPitchBytes, unsigned nWidth, unsigned nHeight,
 			      unsigned nOutWidth, unsigned nOutHeight, unsigned nOutX, unsigned nOutY, TPlaneKernel Kernel)
 {
@@ -1742,7 +1816,7 @@ boolean CRMVideo::SetPlane32 (unsigned nSlot, const u32 *pFrame, unsigned nPitch
 	const u32 nCtl0 = s_FirmwareEntry[0] & ~((0x3FU << 24) | (3U << 13) | (0x3FU << 5) | 0x1FU);	// size, order, SCL0/1, format
 	if (!bScaled)
 	{
-		write32 (L + 0, nCtl0 | (8U << 24) | (2U << 13) | 7U);
+		write32 (L + 0, nCtl0 | (8U << 24) | (s_nPlaneOrder << 13) | 7U);
 		write32 (L + 4, s_FirmwareEntry[1]);
 		write32 (L + 8, (s_FirmwareEntry[2] & ~(3U << 30)) | (1U << 30));	// alpha fixed: the pixels' own ignored
 		write32 (L + 12, ((nHeight - 1) << 16) | (nWidth - 1));
@@ -1783,7 +1857,7 @@ boolean CRMVideo::SetPlane32 (unsigned nSlot, const u32 *pFrame, unsigned nPitch
 		nKernel = AREA_H_AT;
 		nKernelV = AREA_V_AT;
 	}
-	write32 (L + 0, (nCtl0 & ~(1U << 15)) | (17U << 24) | (2U << 13) | 7U);	// not unity; SCL0, SCL1 0: H PPF, V PPF
+	write32 (L + 0, (nCtl0 & ~(1U << 15)) | (17U << 24) | (s_nPlaneOrder << 13) | 7U);	// not unity; SCL0, SCL1 0: H PPF, V PPF
 	// POS0: the place (SCALER6_POS0's x 12:0 and y 28:16, as Linux's vc6_plane_mode_set; 0, 0 before)
 	write32 (L + 4, (s_FirmwareEntry[1] & ~((0x1FFFU << 16) | 0x1FFFU)) | (nOutY << 16) | nOutX);
 	write32 (L + 8, (s_FirmwareEntry[2] & ~(3U << 30)) | (1U << 30));
@@ -2846,6 +2920,7 @@ void CRMVideo::Poll (boolean *pbReboot)
 			return;
 		}
 	}
+	PollCRT ();
 	if (s_bTrial && s_nTrialUntil == 0)
 	{
 		StartTrial ();			// asked at boot: the 10 s from the app's first frame
@@ -2975,6 +3050,7 @@ void CRMVideo::Register (CRMLink *pLink)
 			 "[progressive|interlaced] [50|60]]: the output, composite's standard and scan, HDMI's rate "
 			 "(a change applies at the next boot)");
 	pLink->Register ("vec", CmdVec, 0, "vec [offset [value]]: the composite encoder's registers (composite only)");
+	pLink->Register ("pv", CmdPV, 0, "pv [offset value]... | slip <lines> <samples> [times]: composite's pixel valve, its timing; the picture moved");
 #if RASPPI <= 4
 	pLink->Register ("hvsmem", CmdHVSMem, 0, "hvsmem [word [n]]: the HVS's list memory, read only: the three channels' list "
 			 "heads (DISPLIST0-2) and each head's first entry; or n words (up to 48) from a word (HW 2X's kernel 0, 2026-12-11)");
@@ -3573,6 +3649,251 @@ boolean CRMVideo::CmdVideo (int argc, char **argv, CString *pReply, void *pParam
 	}
 
 	return TRUE;
+}
+
+// How the picture is moved. Progressive, the encoder keeps its own sync and the pixel valve runs beside it at the
+// same rate: what places the picture is how far apart the two run. One frame some lines longer (or shorter) moves it down
+// (or up) by them for good, one line some samples longer moves it right; how the blank is split round the picture changes
+// nothing. Interlaced, the encoder follows the valve's sync, and the split is what places it
+static int s_nCRTOffset[2];			// across, down: where the picture is from the firmware's place
+static int s_nCRTAsked[2];			// and where it was asked to go
+static u64 s_nCRTSaveAt = 0;			// the card's settings written then; 0: nothing to save
+#define CRT_SAVE_US		1000000
+#define CRT_MOST_H		12		// steps of 2 samples either way
+#define CRT_MOST_V		16		// TV lines
+#ifdef PV_BASE
+#define PV_STAT			0x2C		// 7:4 the frame's part being sent, 3:0 the line's: 1 the sync, 2 the blank
+						// after it, 4 the picture, 8 the blank after the picture
+#define PV_IN_SYNC		1
+#define PV_IN_PICTURE		4
+static u32 s_PVBoot[6];				// the firmware's HORZA, HORZB, VERTA, VERTB and the other field's
+
+static boolean WaitPV (unsigned nShift, unsigned nPart, boolean bIn)	// FALSE: not seen in 60 ms
+{
+	const u64 nUntil = CTimer::GetClockTicks64 () + 60000;
+	while (((read32 (PV_BASE + PV_STAT) >> nShift & nPart) != 0) != (bIn != FALSE))
+	{
+		if (CTimer::GetClockTicks64 () > nUntil) return FALSE;
+	}
+	return TRUE;
+}
+
+// Progressive: one frame nLines longer. Written as a picture starts, so it is the next blank's (15 ms to do it in); the
+// firmware's back in the next picture
+static boolean SlipLines (int nLines)
+{
+	const u32 A = s_PVBoot[2], B = s_PVBoot[3];
+	const int nBelow = nLines < 1 - (int) (B >> 16) ? 1 - (int) (B >> 16) : nLines, nAbove = nLines - nBelow;
+	if ((int) (A >> 16) + nAbove < 2 || !WaitPV (4, PV_IN_PICTURE, FALSE) || !WaitPV (4, PV_IN_PICTURE, TRUE))
+	{
+		return FALSE;
+	}
+	write32 (PV_BASE + PV_VERTB, B + ((u32) nBelow << 16));
+	write32 (PV_BASE + PV_VERTA, A + ((u32) nAbove << 16));
+	const boolean bOK = WaitPV (4, PV_IN_PICTURE, FALSE) && WaitPV (4, PV_IN_PICTURE, TRUE);
+	write32 (PV_BASE + PV_VERTB, B);
+	write32 (PV_BASE + PV_VERTA, A);
+	return bOK;
+}
+
+// Progressive: one line nSamples longer, in the same way within its 63 us, so nothing may come between
+static boolean SlipSamples (int nSamples)
+{
+	const u32 B = s_PVBoot[1];
+	if ((int) (B >> 16) + nSamples < 2)
+	{
+		return FALSE;
+	}
+	EnterCritical (IRQ_LEVEL);
+	boolean bOK = WaitPV (0, PV_IN_PICTURE, FALSE) && WaitPV (0, PV_IN_PICTURE, TRUE);
+	if (bOK)
+	{
+		write32 (PV_BASE + PV_HORZB, B + ((u32) nSamples << 16));
+		bOK = WaitPV (0, PV_IN_SYNC, TRUE);
+		write32 (PV_BASE + PV_HORZB, B);
+	}
+	LeaveCritical ();
+	return bOK;
+}
+
+// Interlaced: nMove of the blank from after the picture to before it, as far as it leaves (Linux's
+// vc4_vec_encoder_atomic_check: 1 line below, 4 above; across, the colour burst's 44 samples and the sync's front)
+static int Room (int nMove, const u32 *pBoot, int nLeastBefore, int nLeastAfter)
+{
+	const int nLeast = nLeastBefore - (int) (pBoot[0] >> 16), nMost = (int) (pBoot[1] >> 16) - nLeastAfter;
+	return nMove < nLeast ? nLeast : nMove > nMost ? nMost : nMove;
+}
+
+static void SplitBlank (unsigned nBefore, unsigned nAfter, const u32 *pBoot, int nMove)
+{
+	write32 (PV_BASE + nBefore, pBoot[0] + ((u32) nMove << 16));
+	write32 (PV_BASE + nAfter, pBoot[1] - ((u32) nMove << 16));
+}
+#endif
+
+boolean CRMVideo::HasCRTOffset (void)
+{
+#ifdef PV_BASE
+	return GetOutput () == RMVideoComposite;
+#else
+	return FALSE;
+#endif
+}
+
+// The nearest place this output can take
+static void ClampCRTOffset (int *pH, int *pV, boolean bInterlaced)
+{
+	int nH = *pH, nV = *pV;
+	nH = nH < -CRT_MOST_H ? -CRT_MOST_H : nH > CRT_MOST_H ? CRT_MOST_H : nH;
+	nV = nV < -CRT_MOST_V ? -CRT_MOST_V : nV > CRT_MOST_V ? CRT_MOST_V : nV;
+#ifdef PV_BASE
+	if (bInterlaced)
+	{
+		nH = Room (2 * nH, s_PVBoot, 44, 2) / 2;
+		nV = Room (Room (nV, s_PVBoot + 2, 4, 1), s_PVBoot + 4, 4, 1);
+	}
+#endif
+	*pH = nH;
+	*pV = nV;
+}
+
+// One move towards the place asked: up to 8 lines (two or three frames' wait) or 4 steps across. FALSE: there already, or
+// the valve didn't answer
+boolean CRMVideo::MoveCRT (void)
+{
+#ifdef PV_BASE
+	const int nH = s_nCRTAsked[0] - s_nCRTOffset[0], nV = s_nCRTAsked[1] - s_nCRTOffset[1];
+	if (nH == 0 && nV == 0)
+	{
+		return FALSE;
+	}
+	if (s_bBootInterlaced)
+	{
+		SplitBlank (PV_HORZA, PV_HORZB, s_PVBoot, 2 * s_nCRTAsked[0]);
+		SplitBlank (PV_VERTA, PV_VERTB, s_PVBoot + 2, s_nCRTAsked[1]);
+		SplitBlank (PV_VERTA_EVEN, PV_VERTB_EVEN, s_PVBoot + 4, s_nCRTAsked[1]);
+		s_nCRTOffset[0] = s_nCRTAsked[0];
+		s_nCRTOffset[1] = s_nCRTAsked[1];
+		return TRUE;
+	}
+	if (nV != 0)
+	{
+		const int n = nV < -8 ? -8 : nV > 8 ? 8 : nV;
+		if (!SlipLines (n)) return FALSE;
+		s_nCRTOffset[1] += n;
+	}
+	else
+	{
+		const int n = nH < -4 ? -4 : nH > 4 ? 4 : nH;
+		if (!SlipSamples (2 * n)) return FALSE;
+		s_nCRTOffset[0] += n;
+	}
+	return TRUE;
+#else
+	return FALSE;
+#endif
+}
+
+void CRMVideo::CentreAtBoot (void)
+{
+	if (!HasCRTOffset ())
+	{
+		return;
+	}
+#ifdef PV_BASE
+	for (unsigned i = 0; i < 6; i++) s_PVBoot[i] = read32 (PV_BASE + PV_HORZA + 4 * i);
+#endif
+	const int nH = atoi (CRMSettings::Get ()->GetString ("cvbs_x", "0")), nV = atoi (CRMSettings::Get ()->GetString ("cvbs_y", "0"));
+	s_nCRTAsked[0] = nH;
+	s_nCRTAsked[1] = nV;
+	ClampCRTOffset (&s_nCRTAsked[0], &s_nCRTAsked[1], s_bBootInterlaced);
+	while (MoveCRT ()) {}
+	CLogger::Get ()->Write (From, LogNotice, "crt offset %d,%d (the card's %d,%d)", s_nCRTOffset[0], s_nCRTOffset[1], nH, nV);
+}
+
+int CRMVideo::GetCRTOffset (boolean bVertical)
+{
+	return s_nCRTAsked[bVertical ? 1 : 0];
+}
+
+// Only asked here: Poll moves the picture, one move a pass of the app's loop however many keys came, and saves once they
+// stop. (Moved and saved at each key, a few quick ones held the app's loop long enough to stop its network link)
+void CRMVideo::StepCRTOffset (boolean bVertical, int nDelta)
+{
+	const int i = bVertical ? 1 : 0, nWas = s_nCRTAsked[i];
+	s_nCRTAsked[i] += nDelta;
+	ClampCRTOffset (&s_nCRTAsked[0], &s_nCRTAsked[1], s_bBootInterlaced);
+	if (s_nCRTAsked[i] == nWas)
+	{
+		return;						// as far as it goes
+	}
+	CString Value;
+	if (s_nCRTAsked[i] != 0) Value.Format ("%d", s_nCRTAsked[i]);
+	CRMSettings::Get ()->SetString (bVertical ? "cvbs_y" : "cvbs_x", Value);
+	s_nCRTSaveAt = CTimer::GetClockTicks64 () + CRT_SAVE_US;
+}
+
+void CRMVideo::PollCRT (void)
+{
+	if (MoveCRT ())
+	{
+		return;
+	}
+	if (s_nCRTSaveAt != 0 && CTimer::GetClockTicks64 () >= s_nCRTSaveAt)
+	{
+		s_nCRTSaveAt = 0;
+		CRMSettings::Get ()->Save ();
+	}
+}
+
+boolean CRMVideo::CmdPV (int argc, char **argv, CString *pReply, void *pParam)
+{
+#ifdef PV_BASE
+	if (GetOutput () != RMVideoComposite)
+	{
+		*pReply = "hdmi: composite's pixel valve may be off";
+		return FALSE;
+	}
+	if (argc >= 4 && strcmp (argv[1], "slip") == 0 && s_PVBoot[0] != 0 && !s_bBootInterlaced)
+	{
+		// lines, samples, how many times: beside the setting, for tests (0 2 429: a whole line, to the same place across)
+		const int nV = atoi (argv[2]), nH = atoi (argv[3]), nTimes = argc >= 5 ? atoi (argv[4]) : 1;
+		boolean bOK = TRUE;
+		for (int i = 0; i < nTimes && bOK; i++)
+		{
+			bOK = (nV == 0 || SlipLines (nV)) && (nH == 0 || SlipSamples (nH));
+		}
+		*pReply = bOK ? "slipped" : "not slipped";
+		return bOK;
+	}
+	unsigned Offsets[8];
+	u32 Values[8];
+	unsigned n = 0;
+	for (int i = 1; i + 1 < argc && n < 8; i += 2, n++)
+	{
+		Offsets[n] = strtoul (argv[i], 0, 16);
+		Values[n] = strtoul (argv[i + 1], 0, 16);
+		if (Offsets[n] > PV_LAST || (Offsets[n] & 3) != 0)
+		{
+			pReply->Format ("offset: hex, a multiple of 4, up to %x", PV_LAST);
+			return FALSE;
+		}
+	}
+	for (unsigned i = 0; i < n; i++)
+	{
+		write32 (PV_BASE + Offsets[i], Values[i]);
+	}
+	for (unsigned i = 0; i <= PV_LAST; i += 4)
+	{
+		CString Item;
+		Item.Format ("%s%02x=%08x", i > 0 ? " " : "", i, read32 (PV_BASE + i));
+		pReply->Append (Item);
+	}
+	return TRUE;
+#else
+	*pReply = "no composite pixel valve known for this model";
+	return FALSE;
+#endif
 }
 
 boolean CRMVideo::CmdVec (int argc, char **argv, CString *pReply, void *pParam)

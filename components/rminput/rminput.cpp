@@ -1063,7 +1063,7 @@ boolean CRMInput::IsDown (unsigned nKey) const
 	return nKey < RMKeyLimit && GetBit (m_KeyboardDown, nKey);
 }
 
-boolean CRMInput::Rumble (unsigned nPlayer, unsigned nMs)
+boolean CRMInput::Rumble (unsigned nPlayer, unsigned nMs, boolean bWeak)
 {
 	const int nSlot = nPlayer < RMINPUT_PLAYERS ? m_nPlayerSlot[nPlayer] : -1;
 	if (nSlot < 0 || m_Pads[nSlot].pDevice == 0)
@@ -1076,10 +1076,12 @@ boolean CRMInput::Rumble (unsigned nPlayer, unsigned nMs)
 	{
 		return FALSE;
 	}
-	if (P.nRumbleUntil == 0 && !pPad->SetRumbleMode (GamePadRumbleModeHigh))
+	if (   (P.nRumbleUntil == 0 || P.bRumbleWeak != bWeak)
+	    && !pPad->SetRumbleMode (bWeak ? GamePadRumbleModeLow : GamePadRumbleModeHigh))
 	{
 		return FALSE;
 	}
+	P.bRumbleWeak = bWeak;
 	P.nRumbleUntil = CTimer::GetClockTicks64 () + nMs * 1000ULL;
 	return TRUE;
 }

@@ -132,7 +132,8 @@ public:
 	// A rumble: the pad's strong motor for nMs, stopped by Update; again while it runs makes it last longer.
 	// FALSE: no pad, or one that doesn't rumble. An app that calls it lists patches/circle/0007's objects, or each call
 	// waits for the USB transfer. Not the PS3's pads (a control transfer, always waited for)
-	boolean Rumble (unsigned nPlayer, unsigned nMs);
+	// bWeak (METALSTATION): the weak motor instead (a DualShock has both); the one asked for last runs
+	boolean Rumble (unsigned nPlayer, unsigned nMs, boolean bWeak = FALSE);
 	boolean GetPadMap (unsigned nPlayer, TRMPadMap *pMap, boolean *pKnown, boolean *pCustom) const;
 	boolean SavePadMap (unsigned nPlayer, const TRMPadMap &rMap);
 	boolean ForgetPadMap (unsigned nPlayer);
@@ -235,6 +236,7 @@ private:
 		u64		nLoadAt;	// the next try
 		TRMPadRaw	Raw;
 		u64		nRumbleUntil;	// 0: its motors off
+		boolean		bRumbleWeak;	// the motor running: the weak one
 	};
 	struct TPadHold				// a pad's buttons held from the link
 	{

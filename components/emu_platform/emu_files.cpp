@@ -43,20 +43,15 @@ static void Run (const TEmuUIHost &rHost)
 {
 	if (s_pHost == 0)
 	{
-		// this boot's output and File Commander's mode on it (F11, saved), the composite centring the Next games use
-		// (the card's cvbs_x, cvbs_y), as the filecmd app's kernel sets them; the look's metal palette
-		TFMScreenSetup Setup = {FMOutput720, false, false, 0, 0, false};
+		// this boot's output and File Commander's mode on it (F11, saved)
+		// as the filecmd app's kernel sets them; the look's metal palette
+		TFMScreenSetup Setup = {FMOutput720, false, false, false};
 		if (CRMVideo::IsTVFrame ())	// composite, or HDMI 480p or 576p: the TV's frame
 		{
 			Setup.Output = FMOutputComposite;
 			Setup.bPAL = CRMVideo::GetDisplayHz () == 50;
 			Setup.bInterlaced = CRMVideo::IsTVFullLines ();
 			Setup.bHDMI = CRMVideo::GetOutput () != RMVideoComposite;
-			if (!Setup.bHDMI)	// the TV's centring is composite's
-			{
-				Setup.nPosX = atoi (CRMSettings::Get ()->GetString ("cvbs_x", "0"));
-				Setup.nPosY = atoi (CRMSettings::Get ()->GetString ("cvbs_y", "0"));
-			}
 		}
 		else if (CRMVideo::GetHDMILines () == 1080)
 		{

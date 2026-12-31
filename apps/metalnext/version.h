@@ -8,6 +8,6 @@
 #ifndef METALNEXT_VERSION_H
 #define METALNEXT_VERSION_H
 
-#define METALNEXT_VERSION	"0.5.12 beta"
+#define METALNEXT_VERSION	"0.5.12.1 beta"
 
 #endif

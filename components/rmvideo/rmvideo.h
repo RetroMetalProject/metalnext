@@ -274,9 +274,15 @@ public:
 	// waits by the HVS's own frame count (DISPSTAT1) instead of the firmware's: the firmware then writes its lists no
 	// more, so our words stay (with its wait it wrote a fresh list at every sync)
 	// bArea: AREA's instead, area-weighted as the CPU's FILTERED, any scale: two kernels from the scales (across at
-	// list word 4060, down at 4072), Linux's scale words with the Pi 5's centred phase
+	// list word 4060, down at 4072), Linux's scale words with the Pi 5's centred phase. Kernel: PlaneExact the
+	// whole multiples (across and down each its own), PlaneArea AREA, PlaneChosen HW 2X's smooth one (Mitchell-Netravali)
 	static void SetHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
-				 unsigned nDstHeight, const void *pPage0, unsigned nPageBytes, boolean bArea = FALSE);
+				 unsigned nDstHeight, const void *pPage0, unsigned nPageBytes, TPlaneKernel Kernel = PlaneExact);
+	// another part of the same framebuffer shown (its top left, nSrcWidth x nSrcHeight, up to SetHVSScale's size) at
+	// another place, by the same kernel: written with the next FlipHVSScale, so the size changes with the picture and the
+	// framebuffer isn't made again
+	static void ResizeHVSScale (unsigned nSrcWidth, unsigned nSrcHeight, unsigned nX, unsigned nY, unsigned nDstWidth,
+				    unsigned nDstHeight);
 	static void FlipHVSScale (unsigned nPage);
 	static void ClearHVSScale (void);
 	static void FixHVSScale (void);
@@ -288,6 +294,9 @@ public:
 	static void SetScalerFilter (TScalerFilter Filter);
 	static TScalerFilter GetScalerFilter (void);
 	static void LoadScalerKernel (const int *pCoefficients16);
+	// The byte order of the frames SetPlane32 is given from now on: red first in memory (a GPU's R8G8B8A8 image, the PS2
+	// probe's) instead of our 0xAARRGGBB words
+	static void SetPlaneRedFirst (boolean bRedFirst);
 	static void FlipPlane32 (unsigned nSlot, const void *pFrame, unsigned nBytes);
 	static void RestorePlane (void);
 	// The Pi 5: HDMI audio's CTS for HDMI's own pixel clock (Circle's comes from another): call once the
@@ -304,6 +313,14 @@ public:
 
 	// After the settings are loaded: this boot's NTSC 4.43 or PAL60 written into the VEC (composite only)
 	static void ApplyAtBoot (void);
+
+	// composite's picture moved on the TV by its timing (one frame, one line longer or shorter), the whole signal,
+	// nothing drawn again: CRT H OFFSET, 2 samples a step (right +), and CRT V OFFSET, a TV line (down +), the card's cvbs_x
+	// and cvbs_y
+	static boolean HasCRTOffset (void);				// composite, on a board whose pixel valve is known
+	static void CentreAtBoot (void);				// the card's, once its settings are read
+	static int GetCRTOffset (boolean bVertical);
+	static void StepCRTOffset (boolean bVertical, int nDelta);	// moved by Poll, and saved a second after the last step
 	// Every app's V and I, in two
 	// steps. Choosing: V (a pad's Select alone) proposes the next mode of this boot's output, nothing
 	// changed yet ("PAL60 240p? Enter to switch", "HDMI 720p50? Enter to switch"); V, Right, PgDn the
@@ -371,6 +388,9 @@ private:
 
 	static boolean CmdVideo (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdVec (int argc, char **argv, CString *pReply, void *pParam);
+	static boolean MoveCRT (void);
+	static void PollCRT (void);
+	static boolean CmdPV (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdEDID (int argc, char **argv, CString *pReply, void *pParam);
 	static boolean CmdHVS (int argc, char **argv, CString *pReply, void *pParam);	// the Pi 4 and 5 families
 	static boolean CmdVSync (int argc, char **argv, CString *pReply, void *pParam);	// the firmware's wait timed

@@ -1,6 +1,6 @@
 # Licences
 
-MetalNext 0.5.12 beta, build 9b9431d9. Everything here not listed below is MetalNext's own: **GPL-3.0-or-later**, Copyright (c) 2026
+MetalNext 0.5.12.1 beta, build 3c67d027. Everything here not listed below is MetalNext's own: **GPL-3.0-or-later**, Copyright (c) 2026
 David Crespo Tascón (`COPYING`).
 
 **The kernel as a whole is GPL-3.0-only:** z80cpp names version 3 of the GPL without "or later".
@@ -12,7 +12,7 @@ David Crespo Tascón (`COPYING`).
 | `components/metalnext/z80cpp/` | GPL-3.0 ("GPL 3", without "or later") | José Luis Sánchez's z80cpp (github.com/jsanchezv/z80cpp); `z80n.cpp`, the Z80N's instructions, from jnext's `src/cpu/z80n_ext.cpp` (GPL-3.0-or-later). Our changes are marked `RASPMETAL` (`NOTICE`) |
 | `components/metalnext/z80emu/` | "This code is free, do whatever you want with it" (Lin Ke-Fong) | z80emu 1.1.3; `z80user.h` and `z80config.h` are ours; our changes to the rest are marked `RASPMETAL` |
 | `components/metalnext/roms/nextboot.rom` | GPL-3.0-or-later | The ZX Spectrum Next's 8 KB boot ROM, as the emulator jnext ships it (github.com/jorgegv/jnext, `roms/nextboot.rom`), SHA-256 `ee0b99c56b2c4cf72152662288f274483f8380865df0cbdcf3774f7974494798`. Byte-identical to SpecNext's FPGA core's `cores/zxnext/src/rom/bootrom.vhd` (a byte array; gitlab.com/SpectrumNext/ZX_Spectrum_Next_FPGA, GPL-3.0). Its source is the TBBlue firmware's loader, `src/firmware/loader/` in gitlab.com/thesmog358/tbblue ("Copyright 2020 Garry Lancaster, Fabio Belavenuto & Victor Trucco", GPL-3.0-or-later); which commit of it built these bytes has not been verified |
-| `components/rmui/fonts/` | Public domain | Made by `tools/psf2c.py` from console-setup's Terminus Bold and VGA fonts ("All console fonts are public domain by nature") |
+| `components/rmui/fonts/` | Public domain | Made by `tools/psf2c.py` from console-setup's Terminus Bold and VGA fonts ("All console fonts are public domain by nature"), and `fixed5x7.h` by `tools/pcf2c.py` from X11's font-misc-misc ("Public domain font.  Share and enjoy."), its zero our own |
 | `components/rmnetui/web/*.woff2` | Public domain | The file server's page's web fonts, made by `tools/bitmap2woff.py` from the Terminus fonts above |
 | `components/rmnetui/qrcodegen.c`, `qrcodegen.h` | MIT | Project Nayuki's QR Code generator library (github.com/nayuki/QR-Code-generator, `v1.8.0`), unchanged; its notice in each file |
 | `apps/metalnext/art/metalnext-logo.png` (and `build/art/nxlogo.h`, made from it) | **Not under the GPL:** Copyright (c) 2026 David Crespo Tascón, all rights reserved | MetalNext's logo. It travels with MetalNext's own copies, the program and this source; a modified version uses its own name and logo (GPLv3 §7(e)) |

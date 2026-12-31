@@ -36,7 +36,7 @@ static const char From[] = "files";
 TFilesStatus g_Files;
 
 static const rmlook_deco_t s_NoDeco = {RMLOOK_DECO_NONE, 0, {0}};
-static TFilesApp s_App = {"RETROMETAL", "RetroMetal", 0, 0, 0};
+static TFilesApp s_App = {"RETROMETAL", "RetroMetal", 0, 0, 0, 0, 0};
 
 void CFilesServer::SetApp (const TFilesApp &rApp)
 {
@@ -1197,6 +1197,11 @@ boolean CFilesConnection::Route (void)
 			return Static (F);
 		}
 	}
+	if (s_App.pIcon != 0 && strcmp (m_Path, "/icon.png") == 0)	// the app's own (the launcher's)
+	{
+		const TFSWebFile Icon = {"/icon.png", "image/png", s_App.pIcon, s_App.nIcon};
+		return Static (Icon);
+	}
 	TOut O = {m_pOut, 0, OUT_SIZE};
 	const boolean bApi = strncmp (m_Path, "/api/", 5) == 0;
 	if (!g_Files.bOpen)
@@ -1289,15 +1294,15 @@ boolean CFilesConnection::Api (void)
 	if (strcmp (m_Path, "/api/info") == 0)		// no PIN: who serves, what it can do
 	{
 		const rmlook_deco_t &D = s_App.pDeco != 0 ? *s_App.pDeco : s_NoDeco;
-		static const char *const Styles[] = {"none", "slanted", "vertical", "chips"};
+		static const char *const Styles[] = {"none", "slanted", "vertical", "chips", "icon"};
 		Append (O, "{\"name\":");
 		AppendJson (O, s_App.pName);
 		Append (O, ",\"title\":");
 		AppendJson (O, s_App.pTitle);
 		Append (O, ",\"deco\":{\"style\":\"");
-		Append (O, D.style >= 0 && D.style <= 3 ? Styles[D.style] : "none");
+		Append (O, D.style >= 0 && D.style <= 4 ? Styles[D.style] : "none");
 		Append (O, "\",\"c\":[");
-		for (int i = 0; i < D.count && i < 8; i++)
+		for (int i = 0; i < D.count && i < 8 && D.style != RMLOOK_DECO_ICON; i++)
 		{
 			CString Colour;
 			Colour.Format ("%s\"#%06x\"", i > 0 ? "," : "", (unsigned) (D.colour[i] & 0xFFFFFF));

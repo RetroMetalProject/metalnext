@@ -185,6 +185,10 @@ function drawHeader() {
 		width = c.length * (q + gap);
 		inner = c.map((col, i) => `<rect fill="${col}" x="${i * (q + gap)}" y="${q / 2}" width="${q}" height="${q}"/>`).join('');
 	}
+	if (I.deco.style === 'icon') {		// a picture of the app's own (the launcher's), served as /icon.png
+		width = 46;
+		inner = '<image href="/icon.png" x="0" y="6" width="46" height="44"/>';
+	}
 	svg.setAttribute('viewBox', `0 0 ${width || 1} ${hgt}`);
 	svg.style.width = width + 'px';
 	svg.innerHTML = inner;

@@ -23,7 +23,7 @@
 
 #define RMLINK_TCP_PORT		2626
 #define RMLINK_MAX_COMMANDS	64	// Once 48: the Pi 5's MetalNext had 49, `exit` refused
-#define RMLINK_MAX_ARGS		8
+#define RMLINK_MAX_ARGS		24	// with 8, `load <path>` cut a game's name
 #define RMLINK_LINE_MAX		3072	// a file chunk: 2048 bytes as base64, plus the command
 #define RMLINK_QUEUE_SIZE	8192	// queued event bytes; events that don't fit are dropped and counted
 #define RMLINK_BUDGET_US	4000	// work per turn before the link yields back to the app

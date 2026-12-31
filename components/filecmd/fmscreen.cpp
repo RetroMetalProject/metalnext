@@ -149,12 +149,9 @@ static void Layout (void)
 		L.cols = M.nCols;
 		L.rows = s_Setup.bHDMI ? (nLineH - 2 * (s_Setup.bPAL ? 20 : 16) / (s_Setup.bInterlaced ? 1 : 2)) / L.ch
 				       : s_Setup.bPAL ? 30 : 26;
-		// the TV's centre: cvbs_x in steps of 2 samples (a sample a pixel at 720, 1.5 at 480), cvbs_y
-		// in lines
-		const int nDX = s_Setup.nPosX * 2 * nW / 720, nDY = s_Setup.nPosY * (s_Setup.bInterlaced ? 2 : 1);
 		const int nSpareX = nW - L.cols * L.cw, nSpareY = nLineH - L.rows * L.ch;
-		L.x0 = nSpareX / 2 + nDX;
-		L.y0 = nSpareY / 2 + nDY;
+		L.x0 = nSpareX / 2;
+		L.y0 = nSpareY / 2;
 		L.x0 = L.x0 < 0 ? 0 : L.x0 > nSpareX ? nSpareX : L.x0;
 		L.y0 = L.y0 < 0 ? 0 : L.y0 > nSpareY ? nSpareY : L.y0;
 	}

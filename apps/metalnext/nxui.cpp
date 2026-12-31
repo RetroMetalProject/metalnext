@@ -563,9 +563,13 @@ void CNxOuter::DrawAbout (const TRMLook &L, const TEmuUIFrame &F, int nActive)
 	char Version[64];
 	snprintf (Version, sizeof Version, "Version " METALNEXT_VERSION " (build %s)", F.pBuild != 0 ? F.pBuild : "");
 	// "Part of Retro Metal Project" (MetalNext's card a RetroMetal card)
+	// too long for composite's 720: its words end the copyright's line, the address alone below (no
+	// line more, NTSC's 480 are full)
+	static const char Source[] = "The program and its source code: https://github.com/RetroMetalProject/metalnext";
+	const bool bSplit = RMTextWidth (Source, T) > S.nWidth - 2 * L.nPad;
 	const char *const Lines[] = {Version, "A ZX Spectrum Next emulator for the Raspberry Pi", "Part of Retro Metal Project",
-				     "\xA9 2026 David Programa",
-				     "The program and its source code: https://github.com/RetroMetalProject/metalnext", 0};
+				     bSplit ? "\xA9 2026 David Programa. The program and its source code:" : "\xA9 2026 David Programa",
+				     bSplit ? strchr (Source, ':') + 2 : Source, 0};
 	for (int i = 0; Lines[i] != 0; i++, y += T.nHeight + C (L, 1, 6))
 	{
 		const uint32_t Ink = i == 4 ? RMLookCyan : i == 0 || i == 2 ? RMLookDim : RMLookText;
@@ -585,7 +589,7 @@ void CNxOuter::DrawAbout (const TRMLook &L, const TEmuUIFrame &F, int nActive)
 	char Where[96];
 	snprintf (Where, sizeof Where, "%s, %s", F.pBoard != 0 ? F.pBoard : "", F.bLaunched ? "launched" : "standalone");
 	if (F.pMessage != 0) RMLookStatusLine (L, "MetalNext", F.pMessage, RMLookFolder);
-	else RMLookStatusLine (L, "MetalNext", Where);
+	else RMLookStatusLine (L, "Put your games in the METALNEXT/ folder.", Where);	// here: NTSC's 480 lines are full
 	// Enter: the technical page (emu_outer's)
 	static const char *const Keys[] = {"ENTER", "info", "CTRL < >", "section", "ESC", "launcher", 0};
 	static const char *const KeysAlone[] = {"ENTER", "info", "CTRL < >", "section", 0};

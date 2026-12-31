@@ -196,6 +196,7 @@ private:
 
 	bool (*m_pRelease) (const char *pPath, char Tag[8], char Info[64], bool *pMarked);
 	std::map<std::string, TRelease> m_Releases;		// a game's release, read once (its header)
+	bool			m_bManyRows = false;		// the list shown is too long for its games' headers to be read
 	unsigned		m_nCardSeen = 0;		// the frame's nCardChanges when the lists were last marked unread
 	std::vector<TRMLookSetting> m_InputApp;			// INPUT's own rows, the model points into it
 	const emu_notice_t	*Missing (void) const	{ return m_pOuter->missing != 0 ? m_pOuter->missing () : 0; }

@@ -10,7 +10,7 @@
 //   composite (the firmware's 720 x 480 or 576 frame): the launcher's logical 720 x 240 (288 in
 //     PAL; twice that interlaced), a pixel a sample, 72 columns of VGA 8 x 8 (Terminus Bold 8 x 16
 //     interlaced); or 480 wide, 1.5 samples a pixel, 48 columns; each in colour or greys. 26 rows at
-//     60 Hz, 30 in PAL; moved by the card's cvbs_x (2 samples a step) and cvbs_y (a line)
+//     60 Hz, 30 in PAL
 #ifndef FM_FMSCREEN_H
 #define FM_FMSCREEN_H
 
@@ -28,7 +28,6 @@ struct TFMScreenSetup
 	TFMOutput	Output;
 	bool		bPAL;		// composite: 288 lines (else 240)
 	bool		bInterlaced;	// composite
-	int		nPosX, nPosY;	// composite: the TV's centre, as the Next games' (cvbs_x, cvbs_y)
 	bool		bHDMI;		// FMOutputComposite on HDMI 480p or 576p: the TV's frame, no stripes
 };
 
